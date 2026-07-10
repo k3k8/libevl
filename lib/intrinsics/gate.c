@@ -210,3 +210,21 @@ int evli_get_gate_ceiling(struct evli_monitor *gate)
 
 	return gst->u.gate.ceiling;
 }
+
+int evli_get_gate_protocol(struct evli_monitor *gate)
+{
+	struct __evl_monitor_sstate *gst;
+
+	gst = __evl_shared_memory + gate->sstate_offset;
+
+	return gst->protocol;
+}
+
+fundle_t evli_get_gate_owner(struct evli_monitor *gate)
+{
+	struct __evl_monitor_sstate *gst;
+
+	gst = __evl_shared_memory + gate->sstate_offset;
+
+	return __evl_fundle_key(atomic_read(__ATOMIC32(&gst->u.gate.owner)));
+}

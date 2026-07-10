@@ -25,6 +25,10 @@ int evli_set_gate_ceiling(struct evli_monitor *gate,
 
 int evli_get_gate_ceiling(struct evli_monitor *gate);
 
+int evli_get_gate_protocol(struct evli_monitor *gate);
+
+fundle_t evli_get_gate_owner(struct evli_monitor *gate);
+
 #ifdef __cplusplus
 }
 #endif
