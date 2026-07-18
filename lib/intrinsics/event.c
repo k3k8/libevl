@@ -72,3 +72,19 @@ void evli_broadcast_event(struct evli_monitor *event)
 		est->flags.broadcast = true;
 	}
 }
+
+bool evli_get_event_gate(struct evli_monitor *event,
+			struct evli_monitor *gate)
+{
+	struct __evl_monitor_sstate *est;
+	__u32 offset;
+
+	est = __evl_shared_memory + event->sstate_offset;
+	offset = est->u.event.gate_offset;
+	if (offset == EVL_MONITOR_NOGATE)
+		return false;
+
+	gate->sstate_offset = offset;
+
+	return true;
+}
