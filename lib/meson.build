@@ -22,6 +22,7 @@ libevl_sources = [
     'tracing.c',
     'version.c',
     'xbuf.c',
+    'intrinsics/clock.c',
     'intrinsics/event.c',
     'intrinsics/flags.c',
     'intrinsics/gate.c',
