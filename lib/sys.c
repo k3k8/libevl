@@ -41,6 +41,8 @@
 
 static pthread_once_t init_once = PTHREAD_ONCE_INIT;
 
+static pthread_once_t atfork_once = PTHREAD_ONCE_INIT;
+
 static int init_status;
 
 static struct evl_core_info core_info;
@@ -63,6 +65,11 @@ static void atfork_unmap_shmem(void)
 
 	__evl_detach_clocks();
 	init_once = PTHREAD_ONCE_INIT;
+}
+
+static void do_atfork_once(void)
+{
+	pthread_atfork(NULL, NULL, atfork_unmap_shmem);
 }
 
 static inline int generic_init(void)
@@ -135,7 +142,7 @@ static inline int generic_init(void)
 		goto fail_clocks;
 	}
 
-	pthread_atfork(NULL, NULL, atfork_unmap_shmem);
+	pthread_once(&atfork_once, do_atfork_once);
 	__evl_ctlfd = ctlfd;
 	__evl_shared_memory = shmem;
 
