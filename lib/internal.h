@@ -66,6 +66,8 @@ int __evl_arch_init(void);
 
 int __evl_attach_clocks(void);
 
+void __evl_detach_clocks(void);
+
 void __evl_setup_proxies(void);
 
 extern int (*__evl_clock_gettime)(clockid_t clk_id,

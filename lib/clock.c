@@ -141,13 +141,19 @@ int __evl_attach_clocks(void)
 
 	__evl_mono_raw_clockfd = evl_open_element(EVL_CLOCK_DEV,
 					    EVL_CLOCK_MONOTONIC_RAW_DEV);
-	if (__evl_mono_raw_clockfd < 0)
+	if (__evl_mono_raw_clockfd < 0) {
+		close(__evl_mono_clockfd);
+		__evl_mono_clockfd = -ENXIO;
 		return __evl_mono_raw_clockfd;
+	}
 
 	__evl_real_clockfd = evl_open_element(EVL_CLOCK_DEV,
 					    EVL_CLOCK_REALTIME_DEV);
 	if (__evl_real_clockfd < 0) {
+		close(__evl_mono_raw_clockfd);
+		__evl_mono_raw_clockfd = -ENXIO;
 		close(__evl_mono_clockfd);
+		__evl_mono_clockfd = -ENXIO;
 		return __evl_real_clockfd;
 	}
 
@@ -169,4 +175,20 @@ int __evl_attach_clocks(void)
 	evl_read_clock(EVL_CLOCK_MONOTONIC_RAW, &dummy);
 
 	return 0;
+}
+
+void __evl_detach_clocks(void)
+{
+	if (__evl_real_clockfd >= 0)
+		close(__evl_real_clockfd);
+
+	if (__evl_mono_raw_clockfd >= 0)
+		close(__evl_mono_raw_clockfd);
+
+	if (__evl_mono_clockfd >= 0)
+		close(__evl_mono_clockfd);
+
+	__evl_real_clockfd = -ENXIO;
+	__evl_mono_raw_clockfd = -ENXIO;
+	__evl_mono_clockfd = -ENXIO;
 }

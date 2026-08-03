@@ -61,6 +61,7 @@ static void atfork_unmap_shmem(void)
 		__evl_ctlfd = -1;
 	}
 
+	__evl_detach_clocks();
 	init_once = PTHREAD_ONCE_INIT;
 }
 
@@ -131,7 +132,7 @@ static inline int generic_init(void)
 		MAP_SHARED, ctlfd, 0);
 	if (shmem == MAP_FAILED) {
 		ret = -errno;
-		goto fail;
+		goto fail_clocks;
 	}
 
 	pthread_atfork(NULL, NULL, atfork_unmap_shmem);
@@ -139,6 +140,8 @@ static inline int generic_init(void)
 	__evl_shared_memory = shmem;
 
 	return 0;
+fail_clocks:
+	__evl_detach_clocks();
 fail:
 	close(ctlfd);
 
