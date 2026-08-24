@@ -33,6 +33,17 @@ int __evl_current_efd;
 		__ret ? -errno : 0;				\
 	})
 
+/* Same as __evl_transparent_call(), for calls returning a count. */
+#define __evl_transparent_io(__efd, __call, __args...)		\
+	({							\
+		ssize_t __ret;					\
+		if (evli_is_inband())				\
+			__ret = __call(__efd, ##__args);	\
+		else						\
+			__ret = oob_##__call(__efd, ##__args);	\
+		__ret < 0 ? -errno : __ret;			\
+	})
+
 /*
  * A conforming EVL call uses the most appropriate I/O service for the
  * caller, based on its scheduling information. As a result, it may
