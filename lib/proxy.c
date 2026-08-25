@@ -74,6 +74,9 @@ ssize_t evl_vprint_proxy(int proxyfd, const char *fmt, va_list ap)
 	if (count < 0)
 		return -errno;	/* assume POSIX behavior. */
 
+	if (count >= (ssize_t)sizeof(__evl_local_fmtbuf))
+		count = sizeof(__evl_local_fmtbuf) - 1;
+
 	/*
 	 * If evl_init() has not run yet, we can resort to vprintf()
 	 * since latency should not be an issue.
