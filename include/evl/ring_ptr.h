@@ -75,9 +75,9 @@
 #define EVL_RING_CACHELINE_BYTES	(1U << EVL_RING_CACHELINE_SHIFT)
 #define EVL_RING_ALIGNMENT		(EVL_RING_CACHELINE_BYTES * 2)
 
-#if __WORDSIZE > 64
-#error "__WORDSIZE > 64 is not supported"
-#elif __WORDSIZE == 64
+#if __SIZEOF_POINTER__ > 8
+#error "pointers wider than 64 bits are not supported"
+#elif __SIZEOF_POINTER__ == 8
 typedef int64_t lfsatomic_t;
 typedef uint64_t lfatomic_t;
 typedef __uint128_t lfatomic_big_t;
@@ -87,13 +87,13 @@ typedef uint32_t lfatomic_t;
 typedef uint64_t lfatomic_big_t;
 #endif
 
-#if __WORDSIZE >= 64
+#if __SIZEOF_POINTER__ == 8
 #define EVL_RINGPTR_MINORDER		(EVL_RING_CACHELINE_SHIFT - 4)
 #else
 #define EVL_RINGPTR_MINORDER		(EVL_RING_CACHELINE_SHIFT - 3)
 #endif
 
-#if BYTE_ORDER == LITTLE_ENDIAN
+#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
 #define __evl_ringptr_array_entry(__x)	((_Atomic(lfatomic_t) *)(__x) + 1)
 #else
 #define __evl_ringptr_array_entry(__x)	((_Atomic(lfatomic_t) *)(__x))
@@ -122,6 +122,9 @@ struct evl_ring_cursor {
 
 static inline size_t __evl_ringptr_map(lfatomic_t idx, size_t order, size_t n)
 {
+	if (order + 1 < EVL_RINGPTR_MINORDER)
+		return (size_t)(idx & (n - 1));
+
 	return (size_t)(((idx & (n - 1)) >> (order + 1 - EVL_RINGPTR_MINORDER)) |
 			((idx << EVL_RINGPTR_MINORDER) & (n - 1)));
 }
