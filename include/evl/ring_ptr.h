@@ -62,10 +62,11 @@
 #endif
 
 #include <stdint.h>
-#include <stdatomic.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <string.h>
 #include <evl/compiler.h>
+#include <evl/atomic.h>
 
 /*
  * Assume a large 128-byte cacheline size which fits all architectures
@@ -120,6 +121,24 @@ struct evl_ring_cursor {
 	lfatomic_t head;
 };
 
+/*
+ * Probing a cell does not need a fully atomic load, which would
+ * involve a locked RMW operation on most architectures. A split load
+ * is enough.
+ */
+static inline lfatomic_big_t __evl_ringptr_load(_Atomic(lfatomic_big_t) *cell)
+{
+	_Atomic(lfatomic_t) *half = (_Atomic(lfatomic_t) *)cell;
+	lfatomic_t words[2];
+	lfatomic_big_t pair;
+
+	words[0] = atomic_read(half);
+	words[1] = atomic_read(half + 1);
+	memcpy(&pair, words, sizeof(pair));
+
+	return pair;
+}
+
 static inline size_t __evl_ringptr_map(lfatomic_t idx, size_t order, size_t n)
 {
 	if (order + 1 < EVL_RINGPTR_MINORDER)
@@ -165,8 +184,7 @@ bool __evl_ringptr_enqueue(struct __evl_ringptr *ring, size_t order,
 						memory_order_acq_rel);
 		tcycle = tail & ~(lfatomic_t)(n - 1);
 		tidx = __evl_ringptr_map(tail, order, n);
-		pair = atomic_load_explicit(&ring->array[tidx],
-					memory_order_acquire);
+		pair = __evl_ringptr_load(&ring->array[tidx]);
 	retry:
 		entry = __evl_ringptr_entry(pair);
 		ecycle = entry & ~(lfatomic_t)(n - 1);
