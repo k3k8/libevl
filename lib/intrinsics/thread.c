@@ -9,9 +9,12 @@
 #include <stdio.h>
 #include <sched.h>
 #include <stdlib.h>
+#include <sys/ioctl.h>
 #include <evl/compiler.h>
 #include <evl/sys.h>
+#include <evl/syscall.h>
 #include <evl/factory-abi.h>
+#include <evl/control-abi.h>
 #include <evl/intrinsics/thread.h>
 #include "internal.h"
 
@@ -57,8 +60,67 @@ int evli_attach_thread(struct evli_thread *thread,
 		return efd;
 
 	thread->sstate_offset = eids.sstate_offset;
+	thread->fundle = eids.fundle;
 	__evl_current_sstate = __evl_shared_memory + eids.sstate_offset;
 	__evl_current = eids.fundle;
 
 	return efd;
+}
+
+fundle_t evli_lookup_thread(pid_t vpid)
+{
+	struct evl_fundle_lookup lookup = { .vpid = vpid };
+	int ret;
+
+	ret = __evl_transparent_call(__evl_ctlfd, ioctl,
+				EVL_CTLIOC_GET_FUNDLE_BYTID, &lookup);
+
+	return ret ? EVL_NO_HANDLE : lookup.fundle;
+}
+
+int evli_set_schedattr(fundle_t fundle,
+		const struct evl_sched_attrs *attrs)
+{
+	return __evl_transparent_functl(fundle,
+					EVL_THRIOC_SET_SCHEDPARAM, attrs);
+}
+
+int evli_get_schedattr(fundle_t fundle,
+		struct evl_sched_attrs *attrs)
+{
+	return __evl_transparent_functl(fundle,
+					EVL_THRIOC_GET_SCHEDPARAM, attrs);
+}
+
+static int do_thread_mode(fundle_t fundle, int op,
+			__u32 mask, __u32 *oldmask)
+{
+	__u32 val = mask;
+	int ret;
+
+	ret = __evl_transparent_functl(fundle, op, &val);
+	if (ret)
+		return ret;
+
+	if (oldmask)
+		*oldmask = val;
+
+	return 0;
+}
+
+int evli_set_thread_mode(fundle_t fundle,
+			__u32 mask, __u32 *oldmask)
+{
+	return do_thread_mode(fundle, EVL_THRIOC_SET_MODE, mask, oldmask);
+}
+
+int evli_clear_thread_mode(fundle_t fundle,
+			__u32 mask, __u32 *oldmask)
+{
+	return do_thread_mode(fundle, EVL_THRIOC_CLEAR_MODE, mask, oldmask);
+}
+
+int evli_yield(void)
+{
+	return oob_functl(evli_current(), EVL_THRIOC_YIELD) ? -errno : 0;
 }

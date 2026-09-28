@@ -44,6 +44,16 @@ int __evl_current_efd;
 		__ret < 0 ? -errno : __ret;			\
 	})
 
+#define __evl_transparent_functl(__fundle, __request, __args...)	\
+	({								\
+		int __ret;						\
+		if (evli_is_inband())					\
+			__ret = functl(__fundle, __request, ##__args);	\
+		else							\
+			__ret = oob_functl(__fundle, __request, ##__args); \
+		__ret ? -errno : 0;					\
+	})
+
 /*
  * A conforming EVL call uses the most appropriate I/O service for the
  * caller, based on its scheduling information. As a result, it may

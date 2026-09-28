@@ -9,10 +9,12 @@
 
 #include <stdarg.h>
 #include <stdbool.h>
+#include <sys/types.h>
 #include <evl/thread-abi.h>
 
 struct evli_thread {
 	__u32 sstate_offset;
+	fundle_t fundle;
 };
 
 /* Enable dlopen() on libevl.so. */
@@ -59,6 +61,22 @@ int evli_attach_thread(struct evli_thread *thread,
 		int flags, const char *fmt, va_list ap);
 
 void evli_clear_tls(void);
+
+fundle_t evli_lookup_thread(pid_t vpid);
+
+int evli_set_schedattr(fundle_t fundle,
+		const struct evl_sched_attrs *attrs);
+
+int evli_get_schedattr(fundle_t fundle,
+		struct evl_sched_attrs *attrs);
+
+int evli_set_thread_mode(fundle_t fundle,
+			__u32 mask, __u32 *oldmask);
+
+int evli_clear_thread_mode(fundle_t fundle,
+			__u32 mask, __u32 *oldmask);
+
+int evli_yield(void);
 
 #ifdef __cplusplus
 }
