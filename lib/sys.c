@@ -308,8 +308,10 @@ int evl_create_element(const char *type, const char *name,
 	 * slash.  Anonymous elements must be private by definition.
 	 */
 	if (name == NULL) {
-		if (clone_flags & EVL_CLONE_PUBLIC)
-			return -EINVAL;
+		if (clone_flags & EVL_CLONE_PUBLIC) {
+			ret = -EINVAL;
+			goto out_new;
+		}
 	} else if (*name == '/') {
 		clone_flags |= EVL_CLONE_PUBLIC;
 		name++;
