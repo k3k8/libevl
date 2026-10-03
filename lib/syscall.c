@@ -60,7 +60,7 @@ int oob_ioctl(int efd, unsigned long cmd, ...)
 	return ret;
 }
 
-int oob_functl(int efd, unsigned long cmd, ...)
+int oob_functl(int fundle, unsigned long cmd, ...)
 {
 	int ret, old_type;
 	va_list ap;
@@ -69,14 +69,14 @@ int oob_functl(int efd, unsigned long cmd, ...)
 	va_start(ap, cmd);
 	arg = va_arg(ap, long);
 	pthread_setcanceltype(PTHREAD_CANCEL_ASYNCHRONOUS, &old_type);
-	ret = __evl_syscall(sys_evl_functl, efd, cmd, arg);
+	ret = __evl_syscall(sys_evl_functl, fundle, cmd, arg);
 	pthread_setcanceltype(old_type, NULL);
 	va_end(ap);
 
 	return ret;
 }
 
-int functl(int efd, unsigned long cmd, ...)
+int functl(int fundle, unsigned long cmd, ...)
 {
 	int ret, old_type;
 	va_list ap;
@@ -85,7 +85,7 @@ int functl(int efd, unsigned long cmd, ...)
 	va_start(ap, cmd);
 	arg = va_arg(ap, long);
 	pthread_setcanceltype(PTHREAD_CANCEL_ASYNCHRONOUS, &old_type);
-	ret = __evl_syscall(sys_evl_ifunctl, efd, cmd, arg);
+	ret = __evl_syscall(sys_evl_ifunctl, fundle, cmd, arg);
 	pthread_setcanceltype(old_type, NULL);
 	va_end(ap);
 
