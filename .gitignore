@@ -1,2 +1,2 @@
-lib/git-stamp.h
-include/uapi
+evl/lib/git-stamp.h
+evl/include/uapi

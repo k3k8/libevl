@@ -87,11 +87,11 @@ libevl_dso_version = '9.1.0'
 
 libexec_evl = get_option('libexecdir') / 'evl'
 
-subdir('include')
-subdir('lib')
+subdir('evl/include')
+subdir('evl/lib')
 subdir('latmus')
 subdir('utils')
-subdir('tests')
+subdir('evl/tests')
 subdir('tidbits')
 
 meson.add_install_script(post_install)
