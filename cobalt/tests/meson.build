@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+
+cobalt_test_programs = [
+    'cond-broadcast',
+    'cond-notify-inband',
+    'cond-signal',
+    'cond-timedwait',
+    'mutex-basic',
+    'mutex-pi',
+    'mutex-pp',
+    'mutex-recursive',
+    'mutex-timedlock',
+]
+
+foreach t : cobalt_test_programs
+    x = executable('cobalt-' + t, t + '.c',
+    include_directories : [ include_directories('../../evl/tests') ],
+    install : true,
+    install_dir : libexec_evl + '/tests',
+    dependencies : [ libtest_dep, libcobalt_dep ]
+)
+endforeach
+
+subdir('compile-tests')

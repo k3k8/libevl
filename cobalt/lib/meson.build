@@ -1,0 +1,22 @@
+libcobalt_sources = [
+    'cond.c',
+    'internal.c',
+    'mutex.c',
+]
+
+libcobalt = both_libraries('cobalt', libcobalt_sources,
+     include_directories : [ libcobalt_incdirs ],
+     install : true,
+     version : libcobalt_dso_version,
+     dependencies : [ libevl_dep ],
+)
+
+libcobalt_dep = declare_dependency(link_with : libcobalt,
+     include_directories : [ libcobalt_incdirs ],
+     dependencies : [ libevl_dep ],
+)
+
+pkg.generate(libcobalt,
+     description : 'POSIX interface library for EVL',
+     requires : libevl,
+)

@@ -1,0 +1,98 @@
+/*
+ * SPDX-License-Identifier: MIT
+ *
+ * Copyright (C) 2024 Philippe Gerum  <rpm@xenomai.org>
+ */
+
+#ifndef _EVL_COBALT_INTERNAL_H
+#define _EVL_COBALT_INTERNAL_H
+
+#include <stdbool.h>
+#include <pthread.h>
+#include <sys/types.h>
+#include <time.h>
+#include <evl/compiler.h>
+#include <evl/atomic.h>
+#include <evl/intrinsics/gate.h>
+#include <evl/intrinsics/event.h>
+
+#define __COBALT_STATIC_MAGIC		0
+#define __COBALT_DEAD_MAGIC		0xc0ba17de
+#define __COBALT_MUTEX_ACTIVE_MAGIC	0xc0ba17ab
+#define __COBALT_COND_ACTIVE_MAGIC	0xc0ba17c0
+
+/*
+ * We reach the core elements by fundle with [oob_]functl(). So
+ * process-shared objects work from any process which maps them. The
+ * file descriptor is only valid in the creator, which closes it on
+ * destruction.
+ */
+struct __evl_cobalt_mutex {
+	union {
+		struct __evl_cobalt_mutex_desc {
+			uatomic_t magic;
+			struct evli_monitor gate;
+			int efd;
+			pid_t creator;
+		} evl;
+		pthread_mutex_t std;
+	};
+};
+
+struct __evl_cobalt_cond {
+	union {
+		struct __evl_cobalt_cond_desc {
+			uatomic_t magic;
+			struct evli_monitor event;
+			int efd;
+			pid_t creator;
+		} evl;
+		pthread_cond_t std;
+	};
+};
+
+_Static_assert(sizeof(struct __evl_cobalt_mutex_desc) <=
+	sizeof(pthread_mutex_t),
+	"cobalt mutex descriptor does not fit into pthread_mutex_t");
+_Static_assert(sizeof(struct __evl_cobalt_cond_desc) <=
+	sizeof(pthread_cond_t),
+	"cobalt cond descriptor does not fit into pthread_cond_t");
+
+#define __evl_from_std(__ptr, __type)	\
+	(&container_of(__ptr, __type, std)->evl)
+
+static inline unsigned int __evl_cobalt_get_magic(uatomic_t *magic)
+{
+	return atomic_read(magic);
+}
+
+static inline void __evl_cobalt_set_magic(uatomic_t *magic,
+					unsigned int value)
+{
+	atomic_set(magic, value);
+}
+
+static inline bool __evl_cobalt_valid_clock(clockid_t clock_id)
+{
+	switch (clock_id) {
+	case CLOCK_REALTIME:
+	case CLOCK_MONOTONIC:
+	case CLOCK_MONOTONIC_RAW:
+		return true;
+	default:
+		return false;
+	}
+}
+
+/*
+ * Serializes the creation of static objects on first use. Creating
+ * the core element needs in-band syscalls anyway, so a regular lock
+ * costs nothing more there. Spinning on the magic word out-of-band
+ * would be wrong: the spinner would starve the in-band creator on
+ * the same CPU.
+ */
+extern pthread_mutex_t __evl_cobalt_lazy_init_lock;
+
+int __evl_cobalt_init(void);
+
+#endif /* _EVL_COBALT_INTERNAL_H */

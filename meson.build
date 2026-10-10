@@ -85,13 +85,24 @@ post_install = find_program('post-install.sh',
 
 libevl_dso_version = '9.1.0'
 
+libcobalt_dso_version = '0.1.0'
+
 libexec_evl = get_option('libexecdir') / 'evl'
+
+build_posix = get_option('posix')
 
 subdir('evl/include')
 subdir('evl/lib')
+if build_posix
+    subdir('cobalt/include')
+    subdir('cobalt/lib')
+endif
 subdir('latmus')
 subdir('utils')
 subdir('evl/tests')
+if build_posix
+    subdir('cobalt/tests')
+endif
 subdir('tidbits')
 
 meson.add_install_script(post_install)
