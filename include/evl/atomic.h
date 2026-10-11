@@ -29,6 +29,10 @@ typedef _Atomic(__u32) uatomic_t;
 #define atomic_set(__ptr, __val)	\
 	atomic_store_explicit(__ptr, __val, __ATOMIC_RELEASE)
 
+#define atomic_try_cmpxchg_weak(__ptr, __oldp, __newval)		\
+	atomic_compare_exchange_weak_explicit(__ptr, __oldp, __newval,	\
+					__ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)
+
 #define atomic_cmpxchg(__ptr, __oldval, __newval)			\
 	({								\
 		typeof(__oldval) __exp = (__oldval);			\
@@ -63,6 +67,7 @@ typedef __u32 uatomic_t;
 
 #define atomic_read(__ptr)				__c11_vs_cplusplus_atomic_mismatch()
 #define atomic_set(__ptr, __val)			__c11_vs_cplusplus_atomic_mismatch()
+#define atomic_try_cmpxchg_weak(__ptr, __oldp, __newval) __c11_vs_cplusplus_atomic_mismatch()
 #define atomic_cmpxchg(__ptr, __oldval, __newval)	__c11_vs_cplusplus_atomic_mismatch()
 #define atomic_cmpxchg_weak(__ptr, __oldval, __newval)	__c11_vs_cplusplus_atomic_mismatch()
 
