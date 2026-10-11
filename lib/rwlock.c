@@ -66,7 +66,6 @@ static int check_sanity(struct evl_rwlock *rwlock)
 int evl_lock_read(struct evl_rwlock *rwlock)
 {
 	union __evl_rwlock_inner prev, next;
-	uint32_t oldval;
 	int ret;
 
 	ret = check_sanity(rwlock);
@@ -97,8 +96,8 @@ int evl_lock_read(struct evl_rwlock *rwlock)
 				next.u.count = prev.u.count - 1;
 			}
 
-			oldval = atomic_cmpxchg_weak(&rwlock->u.lock, prev.value, next.value);
-			if (oldval == prev.value)
+			if (atomic_try_cmpxchg_weak(&rwlock->u.lock, &prev.value,
+							next.value))
 				break;
 		}
 
@@ -150,15 +149,14 @@ int evl_trylock_read(struct evl_rwlock *rwlock)
 int evl_unlock_read(struct evl_rwlock *rwlock)
 {
 	union __evl_rwlock_inner prev, next;
-	uint32_t oldval;
 	int ret = 0;
 
 	for (;;) {
 		prev.value = atomic_read(&rwlock->u.lock);
 		next.u.rdpend = prev.u.rdpend;
 		next.u.count = prev.u.count + 1;
-		oldval = atomic_cmpxchg_weak(&rwlock->u.lock, prev.value, next.value);
-		if (oldval == prev.value)
+		if (atomic_try_cmpxchg_weak(&rwlock->u.lock, &prev.value,
+						next.value))
 			break;
 	}
 
@@ -183,7 +181,6 @@ int evl_unlock_read(struct evl_rwlock *rwlock)
 int evl_lock_write(struct evl_rwlock *rwlock)
 {
 	union __evl_rwlock_inner prev, next;
-	uint32_t oldval;
 	int ret;
 
 	ret = check_sanity(rwlock);
@@ -209,8 +206,8 @@ int evl_lock_write(struct evl_rwlock *rwlock)
 			next.u.count = prev.u.count - __EVL_RWLOCK_WRBIAS;
 
 		next.u.rdpend = prev.u.rdpend;
-		oldval = atomic_cmpxchg_weak(&rwlock->u.lock, prev.value, next.value);
-		if (oldval == prev.value)
+		if (atomic_try_cmpxchg_weak(&rwlock->u.lock, &prev.value,
+						next.value))
 			break;
 	}
 
@@ -261,7 +258,6 @@ int evl_trylock_write(struct evl_rwlock *rwlock)
 int evl_unlock_write(struct evl_rwlock *rwlock)
 {
 	union __evl_rwlock_inner prev, next;
-	uint32_t oldval;
 	int ret = 0;
 
 	for (;;) {
@@ -283,8 +279,8 @@ int evl_unlock_write(struct evl_rwlock *rwlock)
 			next.u.rdpend = 0;
 		}
 
-		oldval = atomic_cmpxchg_weak(&rwlock->u.lock, prev.value, next.value);
-		if (oldval == prev.value)
+		if (atomic_try_cmpxchg_weak(&rwlock->u.lock, &prev.value,
+						next.value))
 			break;
 	}
 
