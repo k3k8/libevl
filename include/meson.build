@@ -53,6 +53,7 @@ libevl_intrinsics_headers = [
     'evl/intrinsics/event.h',
     'evl/intrinsics/flags.h',
     'evl/intrinsics/gate.h',
+    'evl/intrinsics/hashmap.h',
     'evl/intrinsics/monitor.h',
     'evl/intrinsics/sem.h',
     'evl/intrinsics/thread.h',

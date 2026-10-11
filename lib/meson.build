@@ -26,6 +26,7 @@ libevl_sources = [
     'intrinsics/event.c',
     'intrinsics/flags.c',
     'intrinsics/gate.c',
+    'intrinsics/hashmap.c',
     'intrinsics/monitor.c',
     'intrinsics/sem.c',
     'intrinsics/thread.c',
