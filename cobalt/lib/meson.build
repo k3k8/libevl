@@ -1,7 +1,9 @@
 libcobalt_sources = [
+    'attr.c',
     'cond.c',
     'internal.c',
     'mutex.c',
+    'pthread.c',
 ]
 
 libcobalt = both_libraries('cobalt', libcobalt_sources,

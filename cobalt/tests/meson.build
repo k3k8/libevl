@@ -10,6 +10,9 @@ cobalt_test_programs = [
     'mutex-pp',
     'mutex-recursive',
     'mutex-timedlock',
+    'pthread-create',
+    'pthread-eattr',
+    'pthread-schedparam',
 ]
 
 foreach t : cobalt_test_programs

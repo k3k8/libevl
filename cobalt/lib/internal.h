@@ -7,6 +7,7 @@
 #ifndef _EVL_COBALT_INTERNAL_H
 #define _EVL_COBALT_INTERNAL_H
 
+#include <errno.h>
 #include <stdbool.h>
 #include <pthread.h>
 #include <sys/types.h>
@@ -15,6 +16,7 @@
 #include <evl/atomic.h>
 #include <evl/intrinsics/gate.h>
 #include <evl/intrinsics/event.h>
+#include <evl/intrinsics/thread.h>
 
 #define __COBALT_STATIC_MAGIC		0
 #define __COBALT_DEAD_MAGIC		0xc0ba17de
@@ -25,7 +27,7 @@
  * We reach the core elements by fundle with [oob_]functl(). So
  * process-shared objects work from any process which maps them. The
  * file descriptor is only valid in the creator, which closes it on
- * destruction.
+ * deletion.
  */
 struct __evl_cobalt_mutex {
 	union {
@@ -84,15 +86,17 @@ static inline bool __evl_cobalt_valid_clock(clockid_t clock_id)
 	}
 }
 
-/*
- * Serializes the creation of static objects on first use. Creating
- * the core element needs in-band syscalls anyway, so a regular lock
- * costs nothing more there. Spinning on the magic word out-of-band
- * would be wrong: the spinner would starve the in-band creator on
- * the same CPU.
- */
 extern pthread_mutex_t __evl_cobalt_lazy_init_lock;
 
 int __evl_cobalt_init(void);
+
+fundle_t __evl_cobalt_lookup_thread(pthread_t ptid);
+
+fundle_t __evl_cobalt_lookup_tid(pid_t tid);
+
+static inline int __evl_cobalt_thread_error(int ret)
+{
+	return ret == -ESTALE ? ESRCH : -ret;
+}
 
 #endif /* _EVL_COBALT_INTERNAL_H */
