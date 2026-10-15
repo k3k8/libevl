@@ -12,11 +12,8 @@
 #include <evl/proxy.h>
 #include <evl/thread.h>
 #include <evl/syscall.h>
+#include <evl/intrinsics/stdio.h>
 #include "internal.h"
-
-#define STDSTREAM_BUFSZ  16384
-
-static int evl_outfd = -EBADF, evl_errfd = -EBADF;
 
 void __evl_setup_proxies(void)
 {
@@ -24,10 +21,8 @@ void __evl_setup_proxies(void)
 	 * This might fail if stdout/stderr are closed, just ignore if
 	 * so.
 	 */
-	evl_outfd = evl_new_proxy(fileno(stdout), STDSTREAM_BUFSZ,
-		"stdout:%d", getpid());
-	evl_errfd = evl_new_proxy(fileno(stderr), STDSTREAM_BUFSZ,
-		"stderr:%d", getpid());
+	evli_attach_stream(stdout);
+	evli_attach_stream(stderr);
 }
 
 int evl_create_proxy(int targetfd, size_t bufsz, size_t granularity,
@@ -114,7 +109,7 @@ ssize_t evl_printf(const char *fmt, ...)
 	va_list ap;
 
 	va_start(ap, fmt);
-	ret = evl_vprint_proxy(evl_outfd, fmt, ap);
+	ret = evl_vprint_proxy(evl_stdout(), fmt, ap);
 	va_end(ap);
 
 	return ret;
@@ -126,7 +121,7 @@ ssize_t evl_eprintf(const char *fmt, ...)
 	va_list ap;
 
 	va_start(ap, fmt);
-	ret = evl_vprint_proxy(evl_errfd, fmt, ap);
+	ret = evl_vprint_proxy(evl_stderr(), fmt, ap);
 	va_end(ap);
 
 	return ret;
@@ -135,10 +130,10 @@ ssize_t evl_eprintf(const char *fmt, ...)
 
 int evl_stdout(void)
 {
-	return evl_outfd;
+	return evli_stream_fd(stdout);
 }
 
 int evl_stderr(void)
 {
-	return evl_errfd;
+	return evli_stream_fd(stderr);
 }
