@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 cobalt_cplus_test_programs = [
+    'clock',
     'cond',
     'mutex',
     'pthread',

@@ -1,5 +1,6 @@
 libcobalt_sources = [
     'attr.c',
+    'clock.c',
     'cond.c',
     'internal.c',
     'mutex.c',

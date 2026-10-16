@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: MIT
 
 cobalt_test_programs = [
+    'clock-read',
+    'clock-sleep',
+    'clock-sleep-errors',
     'cond-broadcast',
     'cond-notify-inband',
     'cond-signal',
