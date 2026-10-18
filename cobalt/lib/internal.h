@@ -10,18 +10,21 @@
 #include <errno.h>
 #include <stdbool.h>
 #include <pthread.h>
+#include <semaphore.h>
 #include <sys/types.h>
 #include <time.h>
 #include <evl/compiler.h>
 #include <evl/atomic.h>
 #include <evl/intrinsics/gate.h>
 #include <evl/intrinsics/event.h>
+#include <evl/intrinsics/sem.h>
 #include <evl/intrinsics/thread.h>
 
 #define __COBALT_STATIC_MAGIC		0
 #define __COBALT_DEAD_MAGIC		0xc0ba17de
 #define __COBALT_MUTEX_ACTIVE_MAGIC	0xc0ba17ab
 #define __COBALT_COND_ACTIVE_MAGIC	0xc0ba17c0
+#define __COBALT_SEM_ACTIVE_MAGIC	0xc0ba175e
 
 /*
  * We reach the core elements by fundle with [oob_]functl(). So
@@ -53,12 +56,26 @@ struct __evl_cobalt_cond {
 	};
 };
 
+struct __evl_cobalt_sem {
+	union {
+		struct __evl_cobalt_sem_desc {
+			uatomic_t magic;
+			struct evli_monitor sem;
+			int efd;
+			pid_t creator;
+		} evl;
+		sem_t std;
+	};
+};
+
 _Static_assert(sizeof(struct __evl_cobalt_mutex_desc) <=
 	sizeof(pthread_mutex_t),
 	"cobalt mutex descriptor does not fit into pthread_mutex_t");
 _Static_assert(sizeof(struct __evl_cobalt_cond_desc) <=
 	sizeof(pthread_cond_t),
 	"cobalt cond descriptor does not fit into pthread_cond_t");
+_Static_assert(sizeof(struct __evl_cobalt_sem_desc) <= sizeof(sem_t),
+	"cobalt sem descriptor does not fit into sem_t");
 
 #define __evl_from_std(__ptr, __type)	\
 	(&container_of(__ptr, __type, std)->evl)

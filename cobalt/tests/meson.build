@@ -16,6 +16,10 @@ cobalt_test_programs = [
     'pthread-create',
     'pthread-eattr',
     'pthread-schedparam',
+    'sem-destroy-busy',
+    'sem-timedwait',
+    'sem-trywait',
+    'sem-wait',
 ]
 
 foreach t : cobalt_test_programs

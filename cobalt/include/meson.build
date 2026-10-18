@@ -5,6 +5,7 @@ libcobalt_headers = [
     'cobalt/mutex.h',
     'cobalt/pthread.h',
     'cobalt/sched.h',
+    'cobalt/semaphore.h',
     'cobalt/time.h',
     'cobalt/wrappers.h',
 ]
