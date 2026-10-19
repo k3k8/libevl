@@ -16,6 +16,8 @@ cobalt_test_programs = [
     'pthread-create',
     'pthread-eattr',
     'pthread-schedparam',
+    'sched-policy',
+    'sched-yield',
     'sem-destroy-busy',
     'sem-timedwait',
     'sem-trywait',

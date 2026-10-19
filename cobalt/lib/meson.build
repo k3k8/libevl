@@ -5,6 +5,7 @@ libcobalt_sources = [
     'internal.c',
     'mutex.c',
     'pthread.c',
+    'sched.c',
     'semaphore.c',
     'timerfd.c',
 ]

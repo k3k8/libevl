@@ -5,6 +5,7 @@ cobalt_cplus_test_programs = [
     'cond',
     'mutex',
     'pthread',
+    'sched',
     'semaphore',
     'timerfd',
 ]

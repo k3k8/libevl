@@ -111,6 +111,9 @@ fundle_t __evl_cobalt_lookup_thread(pthread_t ptid);
 
 fundle_t __evl_cobalt_lookup_tid(pid_t tid);
 
+int __evl_cobalt_std_policy(const struct evl_sched_attrs *attrs,
+			struct sched_param *param);
+
 static inline int __evl_cobalt_thread_error(int ret)
 {
 	return ret == -ESTALE ? ESRCH : -ret;

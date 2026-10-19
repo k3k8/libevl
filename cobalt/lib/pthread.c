@@ -240,20 +240,19 @@ COBALT_IMPL(int, pthread_create,
 }
 
 /* EVL -> POSIX scheduling attributes translation. */
-static int std_policy(const struct evl_sched_attrs *attrs,
-		struct sched_param *param)
+int __evl_cobalt_std_policy(const struct evl_sched_attrs *attrs,
+			struct sched_param *param)
 {
 	param->sched_priority = attrs->sched_priority;
 
 	switch (attrs->sched_policy) {
-	case SCHED_RR:
-		return SCHED_RR;
 	case SCHED_WEAK:
 		return attrs->sched_priority ? SCHED_FIFO : SCHED_OTHER;
-	case SCHED_OTHER:
-		return SCHED_OTHER;
-	default:
+	case SCHED_QUOTA:
+	case SCHED_TP:
 		return SCHED_FIFO;
+	default:
+		return attrs->sched_policy;
 	}
 }
 
@@ -280,7 +279,7 @@ int pthread_egetschedparam(pthread_t ptid, int *__restrict policy,
 		return __evl_cobalt_thread_error(ret);
 
 	*policy = eparam->evl.sched_policy;
-	std_policy(&eparam->evl, &eparam->std);
+	__evl_cobalt_std_policy(&eparam->evl, &eparam->std);
 
 	return 0;
 }
@@ -296,7 +295,7 @@ COBALT_IMPL(int, pthread_getschedparam,
 	if (ret)
 		return ret;
 
-	*policy = std_policy(&eparam.evl, param);
+	*policy = __evl_cobalt_std_policy(&eparam.evl, param);
 
 	return 0;
 }
