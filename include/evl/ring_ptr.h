@@ -172,16 +172,15 @@ bool __evl_ringptr_enqueue(struct __evl_ringptr *ring, size_t order,
 	lfatomic_t tail, entry, ecycle, tcycle;
 	lfatomic_big_t pair;
 
-	tail = atomic_load(&ring->tail);
+	tail = atomic_read_seqcst(&ring->tail);
 	if (tail >= cursor->head + n) {
-		cursor->head = atomic_load(&ring->head);
+		cursor->head = atomic_read_seqcst(&ring->head);
 		if (tail >= cursor->head + n)
 			return false;
 	}
 
 	for (;;) {
-		tail = atomic_fetch_add_explicit(&ring->tail, 1,
-						memory_order_acq_rel);
+		tail = atomic_fetch_add_acqrel(&ring->tail, 1);
 		tcycle = tail & ~(lfatomic_t)(n - 1);
 		tidx = __evl_ringptr_map(tail, order, n);
 		pair = __evl_ringptr_load(&ring->array[tidx]);
@@ -191,21 +190,19 @@ bool __evl_ringptr_enqueue(struct __evl_ringptr *ring, size_t order,
 		if (__evl_ringptr_cmp(ecycle, <, tcycle) &&
 			(entry == ecycle ||
 				(entry == (ecycle | 0x2) &&
-					atomic_load_explicit(&ring->head,
-							memory_order_acquire) <= tail))) {
-			if (!atomic_compare_exchange_weak_explicit(&ring->array[tidx],
-					&pair, __evl_ringptr_pair(tcycle | 0x1, (lfatomic_t)ptr),
-					memory_order_acq_rel, memory_order_acquire))
+					atomic_read(&ring->head) <= tail))) {
+			if (!atomic_try_cmpxchg_weak(&ring->array[tidx], &pair,
+					__evl_ringptr_pair(tcycle | 0x1, (lfatomic_t)ptr)))
 				goto retry;
 
-			if (atomic_load(&ring->threshold) != __evl_ringptr_threshold4(n))
-				atomic_store(&ring->threshold, __evl_ringptr_threshold4(n));
+			if (atomic_read_seqcst(&ring->threshold) != __evl_ringptr_threshold4(n))
+				atomic_set_seqcst(&ring->threshold, __evl_ringptr_threshold4(n));
 
 			return true;
 		}
 
 		if (tail + 1 >= cursor->head + n) {
-			cursor->head = atomic_load(&ring->head);
+			cursor->head = atomic_read_seqcst(&ring->head);
 			if (tail + 1 >= cursor->head + n)
 				return false;
 		}
@@ -216,10 +213,9 @@ static __always_inline
 void __evl_ringptr_catchup(struct __evl_ringptr *ring,
 			lfatomic_t tail, lfatomic_t head)
 {
-	while (!atomic_compare_exchange_weak_explicit(&ring->tail, &tail, head,
-				memory_order_acq_rel, memory_order_acquire)) {
-		head = atomic_load_explicit(&ring->head, memory_order_acquire);
-		tail = atomic_load_explicit(&ring->tail, memory_order_acquire);
+	while (!atomic_try_cmpxchg_weak(&ring->tail, &tail, head)) {
+		head = atomic_read(&ring->head);
+		tail = atomic_read(&ring->tail);
 		if (__evl_ringptr_cmp(tail, >=, head))
 			break;
 	}
@@ -233,21 +229,19 @@ bool __evl_ringptr_dequeue(struct __evl_ringptr *ring, size_t order,
 	size_t hidx, n = __evl_ringptr_cells(order);
 	lfatomic_big_t pair;
 
-	if (atomic_load(&ring->threshold) < 0)
+	if (atomic_read_seqcst(&ring->threshold) < 0)
 		return false;
 
 	for (;;) {
-		head = atomic_fetch_add_explicit(&ring->head, 1, memory_order_acq_rel);
+		head = atomic_fetch_add_acqrel(&ring->head, 1);
 		hcycle = head & ~(lfatomic_t)(n - 1);
 		hidx = __evl_ringptr_map(head, order, n);
-		entry = atomic_load_explicit(__evl_ringptr_array_entry(&ring->array[hidx]),
-					memory_order_acquire);
+		entry = atomic_read(__evl_ringptr_array_entry(&ring->array[hidx]));
 		do {
 			ecycle = entry & ~(lfatomic_t)(n - 1);
 			if (ecycle == hcycle) {
-				pair = atomic_fetch_and_explicit(&ring->array[hidx],
-						__evl_ringptr_pair(~(lfatomic_t) 0x1, 0),
-						memory_order_acq_rel);
+				pair = atomic_fetch_and_acqrel(&ring->array[hidx],
+						__evl_ringptr_pair(~(lfatomic_t) 0x1, 0));
 				*ptr = (void *)__evl_ringptr_pointer(pair);
 				return true;
 			}
@@ -259,20 +253,17 @@ bool __evl_ringptr_dequeue(struct __evl_ringptr *ring, size_t order,
 				entry_new = hcycle | (entry & 0x2);
 			}
 		} while (__evl_ringptr_cmp(ecycle, <, hcycle) &&
-			!atomic_compare_exchange_weak_explicit(
+			!atomic_try_cmpxchg_weak(
 				__evl_ringptr_array_entry(&ring->array[hidx]),
-				&entry, entry_new,
-				memory_order_acq_rel, memory_order_acquire));
+				&entry, entry_new));
 
-		tail = atomic_load_explicit(&ring->tail, memory_order_acquire);
+		tail = atomic_read(&ring->tail);
 		if (__evl_ringptr_cmp(tail, <=, head + 1)) {
 			__evl_ringptr_catchup(ring, tail, head + 1);
-			atomic_fetch_sub_explicit(&ring->threshold, 1,
-						memory_order_acq_rel);
+			atomic_fetch_sub_acqrel(&ring->threshold, 1);
 			return false;
 		}
-		if (atomic_fetch_sub_explicit(&ring->threshold, 1,
-						memory_order_acq_rel) <= 0)
+		if (atomic_fetch_sub_acqrel(&ring->threshold, 1) <= 0)
 			return false;
 	}
 }
