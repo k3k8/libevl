@@ -24,5 +24,5 @@ __u32 evli_monitor_value(struct evli_monitor *mon)
 
 	sstate = __evl_shared_memory + mon->sstate_offset;
 
-	return atomic_load(&sstate->u.event.value);
+	return atomic_read_seqcst(&sstate->u.event.value);
 }

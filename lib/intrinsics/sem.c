@@ -29,20 +29,19 @@ int evli_tryget_sem(struct evli_monitor *sem)
 
 	sst = __evl_shared_memory + sem->sstate_offset;
 
-	val = atomic_load_explicit(&sst->u.event.value, __ATOMIC_ACQUIRE);
+	val = atomic_read(&sst->u.event.value);
 	do {
 		if (val <= 0)
 			return -EAGAIN;
-	} while (!atomic_compare_exchange_weak_explicit(
-			&sst->u.event.value, &val, val - 1,
-			__ATOMIC_RELEASE, __ATOMIC_ACQUIRE));
+	} while (!atomic_try_cmpxchg_weak_release(&sst->u.event.value,
+						&val, val - 1));
 
 	return 0;
 }
 
 static inline bool is_polled(struct __evl_monitor_sstate *sst)
 {
-	return !!atomic_load(&sst->u.event.pollrefs);
+	return !!atomic_read_seqcst(&sst->u.event.pollrefs);
 }
 
 int evli_tryput_sem(struct evli_monitor *sem, __s32 *sigval)
@@ -54,13 +53,12 @@ int evli_tryput_sem(struct evli_monitor *sem, __s32 *sigval)
 
 	*sigval = 1;
 
-	val = atomic_load_explicit(&sst->u.event.value, __ATOMIC_ACQUIRE);
+	val = atomic_read(&sst->u.event.value);
 	if (val < 0 || is_polled(sst))
 		return -ENODATA;
 
-	while (!atomic_compare_exchange_weak_explicit(
-			&sst->u.event.value, &val, val + 1,
-			__ATOMIC_RELEASE, __ATOMIC_ACQUIRE)) {
+	while (!atomic_try_cmpxchg_weak_release(&sst->u.event.value,
+						&val, val + 1)) {
 		if (val < 0)
 			return -ENODATA;
 	}
