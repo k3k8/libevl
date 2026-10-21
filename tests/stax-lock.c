@@ -86,29 +86,27 @@ static void *test_thread(void *arg)
 	 * contenders indefinitely.
 	 */
 	while (!done) {
-		if (atomic_load(&presence_mask) & invalid)
-			atomic_fetch_add(&counter_proof, 1);
+		if (atomic_read_seqcst(&presence_mask) & invalid)
+			atomic_fetch_add_acqrel(&counter_proof, 1);
 
 		ret = do_ioctl(drvfd, EVL_HECIOC_LOCK_STAX);
 		__Texpr_assert(ret == 0);
 
-		prev = atomic_load_explicit(&presence_mask, __ATOMIC_ACQUIRE);
+		prev = atomic_read(&presence_mask);
 		do {
 			next = prev | me;
-		} while (!atomic_compare_exchange_weak_explicit(
-				&presence_mask, &prev, next,
-			__ATOMIC_RELEASE, __ATOMIC_ACQUIRE));
+		} while (!atomic_try_cmpxchg_weak_release(&presence_mask,
+							&prev, next));
 
 		__Fexpr_assert(prev & invalid);
 
 		do_usleep(delay);
 
-		prev = atomic_load_explicit(&presence_mask, __ATOMIC_ACQUIRE);
+		prev = atomic_read(&presence_mask);
 		do {
 			next = prev & ~me;
-		} while (!atomic_compare_exchange_weak_explicit(
-				&presence_mask, &prev, next,
-			__ATOMIC_RELEASE, __ATOMIC_ACQUIRE));
+		} while (!atomic_try_cmpxchg_weak_release(&presence_mask,
+							&prev, next));
 
 		__Fexpr_assert(prev & invalid);
 
@@ -119,8 +117,8 @@ static void *test_thread(void *arg)
 		 * We should observe conflicting accesses from time to
 		 * time when the stax does not guard the section.
 		 */
-		if (atomic_load(&presence_mask) & invalid)
-			atomic_fetch_add(&counter_proof, 1);
+		if (atomic_read_seqcst(&presence_mask) & invalid)
+			atomic_fetch_add_acqrel(&counter_proof, 1);
 
 		do_usleep(delay);
 	}
@@ -250,9 +248,10 @@ int main(int argc, char *argv[])
 	 * of the stax protected section, otherwise we might not have
 	 * tested what we thought we did...
 	 */
-	__Texpr_assert(atomic_load(&counter_proof) > 0);
+	__Texpr_assert(atomic_read_seqcst(&counter_proof) > 0);
 	if (verbose)
-		printf("%d legit conflicts detected\n", atomic_load(&counter_proof));
+		printf("%d legit conflicts detected\n",
+			atomic_read_seqcst(&counter_proof));
 
 	return 0;
 }

@@ -42,9 +42,7 @@ static void *waiter(void *arg)
 
 	/* Succeeds on first swap only. */
 	prev = 0;
-	atomic_compare_exchange_strong_explicit(
-		&owner_id, &prev, me,
-		__ATOMIC_RELEASE, __ATOMIC_ACQUIRE);
+	atomic_try_cmpxchg(&owner_id, &prev, me);
 
 	__Tcall_assert(ret, evl_unlock_mutex(&lock));
 
@@ -102,7 +100,7 @@ int main(int argc, char *argv[])
 	__Texpr_assert(status == NULL);
 	__Texpr_assert(pthread_join(waiters[1], &status) == 0);
 	__Texpr_assert(status == NULL);
-	val = atomic_load_explicit(&owner_id, __ATOMIC_ACQUIRE);
+	val = atomic_read(&owner_id);
 	__Texpr_assert(val == 1); /* waiter #0 should have it. */
 
 	__Tcall_assert(ret, evl_close_sem(&barrier));

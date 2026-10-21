@@ -80,7 +80,7 @@ static void *test_thread(void *arg)
 	__Tcall_assert(tfd, evl_attach_self("gdb-test:%d.%d", getpid(), me));
 	__Tcall_assert(ret, evl_put_sem(&handshake)); /* Sync with main() */
 	wait_release();
-	atomic_store(&who, me);
+	atomic_set_seqcst(&who, me);
 	bp();
 	__Texpr_assert(atomic_read(&who) == me);
 

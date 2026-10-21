@@ -58,7 +58,7 @@ static void *thread_a(void *arg)
 		__Tcall_assert(ret, evl_lock_mutex(&p->lock_1));
 		__Tcall_assert(ret, evl_signal_event(&p->event_1));
 		__Tcall_assert(ret, evl_unlock_mutex(&p->lock_1));
-	} while (!atomic_load(&done));
+	} while (!atomic_read_seqcst(&done));
 
 	__Texpr_assert(check_priority(tfd, A_PRIO));
 
@@ -79,7 +79,7 @@ static void *thread_b(void *arg)
 		__Tcall_assert(ret, evl_lock_mutex(&p->lock_1));
 		ret = evl_timedwait_event(&p->event_1, &p->lock_1, &timeout);
 		__Tcall_assert(ret, evl_unlock_mutex(&p->lock_1));
-		if (atomic_load(&done))
+		if (atomic_read_seqcst(&done))
 			break;
 		__Texpr_assert(ret == 0);
 		for (n = 0; n < 50; n++) {
@@ -108,7 +108,7 @@ static void *thread_c(void *arg)
 		__Tcall_assert(ret, evl_lock_mutex(&p->lock_2));
 		ret = evl_timedwait_event(&p->event_2, &p->lock_2, &timeout);
 		__Tcall_assert(ret, evl_unlock_mutex(&p->lock_2));
-		if (atomic_load(&done))
+		if (atomic_read_seqcst(&done))
 			break;
 		__Texpr_assert(ret == 0);
 		__Tcall_assert(ret, evl_lock_mutex(&p->lock_3));
@@ -136,7 +136,7 @@ static void *thread_d(void *arg)
 			evl_read_clock(EVL_CLOCK_MONOTONIC, &now);
 			timespec_add_ns(&timeout, &now, 400000000); /* 400ms */
 			ret = evl_timedwait_event(&p->event_3, &p->lock_3, &timeout);
-			if (atomic_load(&done)) {
+			if (atomic_read_seqcst(&done)) {
 				__Tcall_assert(ret, evl_unlock_mutex(&p->lock_3));
 				return NULL;
 			}
@@ -184,7 +184,7 @@ int main(int argc, char *argv[])
 	new_thread(&t_d, SCHED_FIFO, D_PRIO, thread_d, &c);
 
 	sleep(7); /* This should be enough to trigger issues if any. */
-	atomic_store(&done, 1);
+	atomic_set_seqcst(&done, 1);
 
 	__Texpr_assert(pthread_join(t_a, NULL) == 0);
 	__Texpr_assert(pthread_join(t_b, NULL) == 0);
