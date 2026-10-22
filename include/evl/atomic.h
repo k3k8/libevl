@@ -44,6 +44,9 @@ typedef _Atomic(__u32) uatomic_t;
 #define atomic_fetch_and_acqrel(__ptr, __val)	\
 	atomic_fetch_and_explicit(__ptr, __val, __ATOMIC_ACQ_REL)
 
+#define atomic_fetch_or_acqrel(__ptr, __val)	\
+	atomic_fetch_or_explicit(__ptr, __val, __ATOMIC_ACQ_REL)
+
 #define atomic_try_cmpxchg_weak(__ptr, __oldp, __newval)		\
 	atomic_compare_exchange_weak_explicit(__ptr, __oldp, __newval,	\
 					__ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)
@@ -85,6 +88,7 @@ typedef __u32 uatomic_t;
 #define atomic_fetch_add_acqrel(__ptr, __val)		__c11_vs_cplusplus_atomic_mismatch()
 #define atomic_fetch_sub_acqrel(__ptr, __val)		__c11_vs_cplusplus_atomic_mismatch()
 #define atomic_fetch_and_acqrel(__ptr, __val)		__c11_vs_cplusplus_atomic_mismatch()
+#define atomic_fetch_or_acqrel(__ptr, __val)		__c11_vs_cplusplus_atomic_mismatch()
 #define atomic_try_cmpxchg_weak(__ptr, __oldp, __newval) __c11_vs_cplusplus_atomic_mismatch()
 #define atomic_try_cmpxchg_weak_release(__ptr, __oldp, __newval) __c11_vs_cplusplus_atomic_mismatch()
 #define atomic_try_cmpxchg(__ptr, __oldp, __newval)	__c11_vs_cplusplus_atomic_mismatch()
