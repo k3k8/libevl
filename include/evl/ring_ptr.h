@@ -54,39 +54,8 @@
 #ifndef _EVL_RINGPTR_H
 #define _EVL_RINGPTR_H
 
-#ifdef __cplusplus
-/*
- * C11 and C++ atomic APIs do not mix well at the moment.
- */
-#error "ring API is not available from C++"
-#endif
-
-#include <stdint.h>
-#include <stdbool.h>
-#include <stdlib.h>
 #include <string.h>
-#include <evl/compiler.h>
-#include <evl/atomic.h>
-
-/*
- * Assume a large 128-byte cacheline size which fits all architectures
- * we run on. Minimum cacheline size we support is 32 bytes.
- */
-#define EVL_RING_CACHELINE_SHIFT	7U
-#define EVL_RING_CACHELINE_BYTES	(1U << EVL_RING_CACHELINE_SHIFT)
-#define EVL_RING_ALIGNMENT		(EVL_RING_CACHELINE_BYTES * 2)
-
-#if __SIZEOF_POINTER__ > 8
-#error "pointers wider than 64 bits are not supported"
-#elif __SIZEOF_POINTER__ == 8
-typedef int64_t lfsatomic_t;
-typedef uint64_t lfatomic_t;
-typedef __uint128_t lfatomic_big_t;
-#else
-typedef int32_t lfsatomic_t;
-typedef uint32_t lfatomic_t;
-typedef uint64_t lfatomic_big_t;
-#endif
+#include <evl/ring_base.h>
 
 #if __SIZEOF_POINTER__ == 8
 #define EVL_RINGPTR_MINORDER		(EVL_RING_CACHELINE_SHIFT - 4)
@@ -108,12 +77,8 @@ typedef uint64_t lfatomic_big_t;
 #define __evl_ringptr_pair(__e, __p)	\
 	(((lfatomic_big_t)(__e) << __evl_ringptr_aba_shift) | ((lfatomic_big_t)(__p)))
 
-#define __evl_ringptr_cmp(__x, __op, __y)	((lfsatomic_t)((__x) - (__y)) __op 0)
-
 struct __evl_ringptr {
-	__aligned(EVL_RING_CACHELINE_BYTES) _Atomic(lfatomic_t) head;
-	__aligned(EVL_RING_CACHELINE_BYTES) _Atomic(lfsatomic_t) threshold;
-	__aligned(EVL_RING_CACHELINE_BYTES) _Atomic(lfatomic_t) tail;
+	struct __evl_ring_base base;
 	__aligned(EVL_RING_CACHELINE_BYTES) _Atomic(lfatomic_big_t) array[0];
 };
 
@@ -141,83 +106,67 @@ static inline lfatomic_big_t __evl_ringptr_load(_Atomic(lfatomic_big_t) *cell)
 
 static inline size_t __evl_ringptr_map(lfatomic_t idx, size_t order, size_t n)
 {
-	if (order + 1 < EVL_RINGPTR_MINORDER)
-		return (size_t)(idx & (n - 1));
-
-	return (size_t)(((idx & (n - 1)) >> (order + 1 - EVL_RINGPTR_MINORDER)) |
-			((idx << EVL_RINGPTR_MINORDER) & (n - 1)));
+	return __evl_ring_map(idx, order, n, EVL_RINGPTR_MINORDER);
 }
 
 #define __evl_ringptr_threshold4(__n) ((long)(2 * (__n) - 1))
 
-#define __evl_ringptr_cells(___order)	((size_t)1U << ((___order) + 1))
-
 static inline void __evl_ringptr_clear(struct __evl_ringptr *ring, size_t order)
 {
-	size_t i, n = __evl_ringptr_cells(order);
+	size_t n = __evl_ring_cells(order), m;
 
-	for (i = 0; i < n; i++)
-		atomic_init(&ring->array[i], 0);
+	for (m = 0; m < n; m++)
+		atomic_init(&ring->array[m], 0);
 
-	atomic_init(&ring->head, n);
-	atomic_init(&ring->tail, n);
-	atomic_init(&ring->threshold, -1);
+	atomic_init(&ring->base.head, n);
+	atomic_init(&ring->base.tail, n);
+	atomic_init(&ring->base.threshold, -1);
 }
 
 static __always_inline
 bool __evl_ringptr_enqueue(struct __evl_ringptr *ring, size_t order,
 			void *ptr, struct evl_ring_cursor *cursor)
 {
-	size_t tidx, n = __evl_ringptr_cells(order);
+	size_t tidx, n = __evl_ring_cells(order);
 	lfatomic_t tail, entry, ecycle, tcycle;
 	lfatomic_big_t pair;
 
-	tail = atomic_read_seqcst(&ring->tail);
+	tail = atomic_read_seqcst(&ring->base.tail);
 	if (tail >= cursor->head + n) {
-		cursor->head = atomic_read_seqcst(&ring->head);
+		cursor->head = atomic_read_seqcst(&ring->base.head);
 		if (tail >= cursor->head + n)
 			return false;
 	}
 
 	for (;;) {
-		tail = atomic_fetch_add_acqrel(&ring->tail, 1);
+		tail = atomic_fetch_add_acqrel(&ring->base.tail, 1);
 		tcycle = tail & ~(lfatomic_t)(n - 1);
 		tidx = __evl_ringptr_map(tail, order, n);
 		pair = __evl_ringptr_load(&ring->array[tidx]);
 	retry:
 		entry = __evl_ringptr_entry(pair);
 		ecycle = entry & ~(lfatomic_t)(n - 1);
-		if (__evl_ringptr_cmp(ecycle, <, tcycle) &&
+		if (__evl_ring_cmp(ecycle, <, tcycle) &&
 			(entry == ecycle ||
 				(entry == (ecycle | 0x2) &&
-					atomic_read(&ring->head) <= tail))) {
+					atomic_read(&ring->base.head) <= tail))) {
 			if (!atomic_try_cmpxchg_weak(&ring->array[tidx], &pair,
 					__evl_ringptr_pair(tcycle | 0x1, (lfatomic_t)ptr)))
 				goto retry;
 
-			if (atomic_read_seqcst(&ring->threshold) != __evl_ringptr_threshold4(n))
-				atomic_set_seqcst(&ring->threshold, __evl_ringptr_threshold4(n));
+			if (atomic_read_seqcst(&ring->base.threshold) !=
+				__evl_ringptr_threshold4(n))
+				atomic_set_seqcst(&ring->base.threshold,
+						__evl_ringptr_threshold4(n));
 
 			return true;
 		}
 
 		if (tail + 1 >= cursor->head + n) {
-			cursor->head = atomic_read_seqcst(&ring->head);
+			cursor->head = atomic_read_seqcst(&ring->base.head);
 			if (tail + 1 >= cursor->head + n)
 				return false;
 		}
-	}
-}
-
-static __always_inline
-void __evl_ringptr_catchup(struct __evl_ringptr *ring,
-			lfatomic_t tail, lfatomic_t head)
-{
-	while (!atomic_try_cmpxchg_weak(&ring->tail, &tail, head)) {
-		head = atomic_read(&ring->head);
-		tail = atomic_read(&ring->tail);
-		if (__evl_ringptr_cmp(tail, >=, head))
-			break;
 	}
 }
 
@@ -226,14 +175,14 @@ bool __evl_ringptr_dequeue(struct __evl_ringptr *ring, size_t order,
 			void **ptr)
 {
 	lfatomic_t head, entry, entry_new, ecycle, hcycle, tail;
-	size_t hidx, n = __evl_ringptr_cells(order);
+	size_t hidx, n = __evl_ring_cells(order);
 	lfatomic_big_t pair;
 
-	if (atomic_read_seqcst(&ring->threshold) < 0)
+	if (atomic_read_seqcst(&ring->base.threshold) < 0)
 		return false;
 
 	for (;;) {
-		head = atomic_fetch_add_acqrel(&ring->head, 1);
+		head = atomic_fetch_add_acqrel(&ring->base.head, 1);
 		hcycle = head & ~(lfatomic_t)(n - 1);
 		hidx = __evl_ringptr_map(head, order, n);
 		entry = atomic_read(__evl_ringptr_array_entry(&ring->array[hidx]));
@@ -252,29 +201,27 @@ bool __evl_ringptr_dequeue(struct __evl_ringptr *ring, size_t order,
 			} else {
 				entry_new = hcycle | (entry & 0x2);
 			}
-		} while (__evl_ringptr_cmp(ecycle, <, hcycle) &&
+		} while (__evl_ring_cmp(ecycle, <, hcycle) &&
 			!atomic_try_cmpxchg_weak(
 				__evl_ringptr_array_entry(&ring->array[hidx]),
 				&entry, entry_new));
 
-		tail = atomic_read(&ring->tail);
-		if (__evl_ringptr_cmp(tail, <=, head + 1)) {
-			__evl_ringptr_catchup(ring, tail, head + 1);
-			atomic_fetch_sub_acqrel(&ring->threshold, 1);
+		tail = atomic_read(&ring->base.tail);
+		if (__evl_ring_cmp(tail, <=, head + 1)) {
+			__evl_ring_catchup(&ring->base, tail, head + 1);
+			atomic_fetch_sub_acqrel(&ring->base.threshold, 1);
 			return false;
 		}
-		if (atomic_fetch_sub_acqrel(&ring->threshold, 1) <= 0)
+		if (atomic_fetch_sub_acqrel(&ring->base.threshold, 1) <= 0)
 			return false;
 	}
 }
 
 #define TYPEOF_EVL_RINGPTR(__name, __order)					\
 struct __name {									\
-	__aligned(EVL_RING_CACHELINE_BYTES) _Atomic(lfatomic_t) head;		\
-	__aligned(EVL_RING_CACHELINE_BYTES) _Atomic(lfsatomic_t) threshold;	\
-	__aligned(EVL_RING_CACHELINE_BYTES) _Atomic(lfatomic_t) tail;		\
+	struct __evl_ring_base base;						\
 	__aligned(EVL_RING_CACHELINE_BYTES) _Atomic(lfatomic_big_t)		\
-		array[__evl_ringptr_cells(__order)];				\
+		array[__evl_ring_cells(__order)];				\
 } __aligned(EVL_RING_ALIGNMENT)
 
 #define SIZEOF_EVL_RINGPTR(__order)	\
@@ -301,7 +248,7 @@ evl_dequeue_ ## __name (void **pptr)					\
 static inline void							\
 evl_init_cursor_ ## __name (struct evl_ring_cursor *cursor)		\
 {									\
-	 cursor->head = __evl_ringptr_cells(__order);			\
+	cursor->head = __evl_ring_cells(__order);			\
 }									\
 									\
 static inline void							\
@@ -312,9 +259,11 @@ evl_clear_ ## __name (void)						\
 
 #define DEFINE_EVL_RINGPTR_STATIC(__name, __order)			\
 	TYPEOF_EVL_RINGPTR(__name, __order) __name = {			\
-		.head = __evl_ringptr_cells(__order),			\
-		.tail = __evl_ringptr_cells(__order),			\
-		.threshold = -1,					\
+		.base = {						\
+			.head = __evl_ring_cells(__order),		\
+			.tail = __evl_ring_cells(__order),		\
+			.threshold = -1,				\
+		},							\
 		.array = { 0 },						\
 	};								\
 	DEFINE_EVL_RINGPTR_OPS(__name, __name, __order)

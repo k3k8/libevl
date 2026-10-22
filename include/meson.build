@@ -31,6 +31,8 @@ libevl_headers = [
     'evl/observable.h',
     'evl/poll.h',
     'evl/proxy.h',
+    'evl/ring.h',
+    'evl/ring_base.h',
     'evl/ring_ptr.h',
     'evl/rwlock.h',
     'evl/sched.h',
