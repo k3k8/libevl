@@ -20,27 +20,30 @@
  * The EVL ring lives in a header-only library in order to benefit the
  * most from compile-time optimizations (typically constant
  * folding/propagation) for any given constant size. When expanded,
- * DEFINE_EVL_RINGPTR_{STATIC, DYNAMIC}() define:
+ * DEFINE_EVL_RINGPTR() defines:
  *
  * - a ring data structure type of the required size (number of entries).
  * - an API, namely the queue, dequeue and reset inline routines to
  *   manipulate that particular ring type.
  *
- * e.g. DEFINE_EVL_RINGPTR_STATIC(name=foo, order=10) defines a ring data
+ * e.g. DEFINE_EVL_RINGPTR(name=foo, order=10); defines a ring data
  * structure typenamed "foo" with 2^10 entries. The inline operations
  * generated would be:
  *
- * bool evl_enqueue_foo(void *data) 	// push next data
- * bool evl_dequeue_foo(void **pdata)	// pull heading data
- * void evl_clear_foo(void)		// clear ring
+ * bool evl_enqueue_foo(struct foo *ring, void *data,
+ *			struct evl_ring_cursor *cursor) // push next data
+ * bool evl_dequeue_foo(struct foo *ring, void **pdata) // pull heading data
+ * void evl_clear_foo(struct foo *ring)	// clear ring (no concurrent access)
  * void evl_init_cursor_foo(struct evl_ring_cursor *cursor) // reset write cursor to ring
  *
- * Larger ring sizes may have to be dynamically allocated, in which
- * case DEFINE_EVL_RINGPTR_DYNAMIC() should be used instead. In addition
- * to the previous helpers, the following inline routine is also
- * defined:
+ * DEFINE_EVL_RINGPTR_STATIC(name=foo, order=10); defines the same, plus
+ * the empty ring instance "foo". A large ring may have to be
+ * allocated at runtime. Use DEFINE_EVL_RINGPTR_DYNAMIC() for this,
+ * which also defines:
  *
- * void evl_alloc_foo(void)		// allocate dynamic ring "foo"
+ * struct foo *evl_alloc_foo(void)	// allocate an empty ring
+ *
+ * evl_alloc_foo() returns NULL and sets errno on failure.
  *
  * If you need to share a single ring data structure between distinct
  * compilation units, you should define it once in a particular unit,
@@ -54,6 +57,7 @@
 #ifndef _EVL_RINGPTR_H
 #define _EVL_RINGPTR_H
 
+#include <errno.h>
 #include <string.h>
 #include <evl/ring_base.h>
 
@@ -227,21 +231,22 @@ struct __name {									\
 #define SIZEOF_EVL_RINGPTR(__order)	\
 	sizeof(TYPEOF_EVL_RINGPTR(, __order))
 
-#define __evl_ringptr_lhead(__name)	__evl_ringptr_lhead_ ## __name
-
-#define DEFINE_EVL_RINGPTR_OPS(__name, __ring, __order)			\
+#define DEFINE_EVL_RINGPTR(__name, __order)				\
+									\
+TYPEOF_EVL_RINGPTR(__name, __order);					\
 									\
 static inline bool							\
-evl_enqueue_ ## __name (void *ptr, struct evl_ring_cursor *cursor)	\
+evl_enqueue_ ## __name (struct __name *ring, void *ptr,		\
+			struct evl_ring_cursor *cursor)			\
 {									\
-	return __evl_ringptr_enqueue((struct __evl_ringptr *)&(__ring),	\
+	return __evl_ringptr_enqueue((struct __evl_ringptr *)ring,	\
 				__order, ptr, cursor);			\
 }									\
 									\
 static inline bool							\
-evl_dequeue_ ## __name (void **pptr)					\
+evl_dequeue_ ## __name (struct __name *ring, void **pptr)		\
 {									\
-	return __evl_ringptr_dequeue((struct __evl_ringptr *)&(__ring),	\
+	return __evl_ringptr_dequeue((struct __evl_ringptr *)ring,	\
 				__order, pptr);				\
 }									\
 									\
@@ -252,39 +257,43 @@ evl_init_cursor_ ## __name (struct evl_ring_cursor *cursor)		\
 }									\
 									\
 static inline void							\
-evl_clear_ ## __name (void)						\
+evl_clear_ ## __name (struct __name *ring)				\
 {									\
-	__evl_ringptr_clear((struct __evl_ringptr *)&(__ring), __order);\
-}
+	__evl_ringptr_clear((struct __evl_ringptr *)ring, __order);	\
+}									\
+struct __evl_ringptr_decl_ ## __name
 
 #define DEFINE_EVL_RINGPTR_STATIC(__name, __order)			\
-	TYPEOF_EVL_RINGPTR(__name, __order) __name = {			\
+	DEFINE_EVL_RINGPTR(__name, __order);				\
+	struct __name __name = {					\
 		.base = {						\
 			.head = __evl_ring_cells(__order),		\
 			.tail = __evl_ring_cells(__order),		\
 			.threshold = -1,				\
 		},							\
 		.array = { 0 },						\
-	};								\
-	DEFINE_EVL_RINGPTR_OPS(__name, __name, __order)
+	}
 
-#define DEFINE_EVL_RINGPTR_DYNAMIC(__name, __order)		\
-TYPEOF_EVL_RINGPTR(__name, __order) *__name;			\
-DEFINE_EVL_RINGPTR_OPS(__name, *__name, __order);		\
-								\
-static inline int						\
-evl_alloc_ ## __name (void)					\
-{								\
-	void *memptr;						\
-	int ret;						\
-								\
-	ret = posix_memalign(&memptr, EVL_RING_ALIGNMENT,	\
-			SIZEOF_EVL_RINGPTR(__order));		\
-	if (!ret) {						\
-		__name = memptr;				\
-		evl_clear_ ## __name();				\
-	}							\
-	return ret;						\
-}
+#define DEFINE_EVL_RINGPTR_DYNAMIC(__name, __order)			\
+	DEFINE_EVL_RINGPTR(__name, __order);				\
+									\
+static inline struct __name *						\
+evl_alloc_ ## __name (void)						\
+{									\
+	void *memptr;							\
+	int ret;							\
+									\
+	ret = posix_memalign(&memptr, EVL_RING_ALIGNMENT,		\
+			SIZEOF_EVL_RINGPTR(__order));			\
+	if (ret) {							\
+		errno = ret;						\
+		return NULL;						\
+	}								\
+									\
+	evl_clear_ ## __name (memptr);					\
+									\
+	return memptr;							\
+}									\
+struct __evl_ringptr_decl_dyn_ ## __name
 
 #endif /* _EVL_RINGPTR_H */

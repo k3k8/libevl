@@ -29,6 +29,8 @@
 
 DEFINE_EVL_RINGPTR_DYNAMIC(ring_spray, RING_ORDER);
 
+static struct ring_spray *ring;
+
 static pthread_t tid[MAX_FEEDERS];
 
 static pthread_barrier_t barrier;
@@ -64,7 +66,7 @@ static void *feeder(void *arg)
 
 	for (n = 0; n < MAX_CELLS / MAX_FEEDERS; n++) {
 		ptr = (void *)(long)((nr << 24)|n);
-		evl_enqueue_ring_spray(ptr, &cursor);
+		evl_enqueue_ring_spray(ring, ptr, &cursor);
 	}
 
 	return NULL;
@@ -79,7 +81,6 @@ int main(int argc, char *argv[])
 {
 	unsigned int n, m;
 	void *ptr;
-	int ret;
 
 	/* XXX: online CPUs might not be subsequent. Oh, well. */
 	maxcpus = sysconf(_SC_NPROCESSORS_ONLN);
@@ -90,9 +91,9 @@ int main(int argc, char *argv[])
 	 * ring. DEFINE_EVL_RINGPTR_STATIC() is fine for smaller
 	 * rings.
 	 */
-	ret = evl_alloc_ring_spray();
-	if (ret)
-		error(1, ret, "evl_alloc_ring_spray()");
+	ring = evl_alloc_ring_spray();
+	if (ring == NULL)
+		error(1, errno, "evl_alloc_ring_spray()");
 
 	pthread_barrier_init(&barrier, NULL, MAX_FEEDERS + 1);
 
@@ -103,7 +104,7 @@ int main(int argc, char *argv[])
 	pthread_barrier_wait(&barrier);
 
 	for (n = 0; n < MAX_CELLS; n++) {
-		while (!evl_dequeue_ring_spray(&ptr))
+		while (!evl_dequeue_ring_spray(ring, &ptr))
 			usleep(100);
 		results[n] = ptr;
 	}
