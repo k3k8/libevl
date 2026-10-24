@@ -107,7 +107,9 @@ foreach t : test_programs_with_m
 endforeach
 
 test_programs_with_atomic = [
+    'ring-index-stress',
     'ring-spray',
+    'ring-stress',
 ]
 
 atomic_dep = cc.find_library('atomic', required : true)
