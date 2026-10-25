@@ -30,6 +30,7 @@ libevl_sources = [
     'intrinsics/monitor.c',
     'intrinsics/sem.c',
     'intrinsics/stdio.c',
+    'intrinsics/syslog.c',
     'intrinsics/thread.c',
     'intrinsics/timer.c',
 ]
