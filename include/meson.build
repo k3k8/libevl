@@ -56,6 +56,7 @@ libevl_intrinsics_headers = [
     'evl/intrinsics/monitor.h',
     'evl/intrinsics/sem.h',
     'evl/intrinsics/thread.h',
+    'evl/intrinsics/timer.h',
 ]
 
 install_headers(

@@ -29,6 +29,7 @@ libevl_sources = [
     'intrinsics/monitor.c',
     'intrinsics/sem.c',
     'intrinsics/thread.c',
+    'intrinsics/timer.c',
 ]
 
 stamp_generator = find_program('generate-git-stamp.sh',
