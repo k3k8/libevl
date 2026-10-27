@@ -6,6 +6,7 @@ cobalt_cplus_test_programs = [
     'mutex',
     'pthread',
     'semaphore',
+    'timerfd',
 ]
 
 foreach t : cobalt_cplus_test_programs

@@ -20,6 +20,8 @@ cobalt_test_programs = [
     'sem-timedwait',
     'sem-trywait',
     'sem-wait',
+    'timerfd-oneshot',
+    'timerfd-periodic',
 ]
 
 foreach t : cobalt_test_programs

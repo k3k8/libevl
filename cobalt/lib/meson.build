@@ -6,6 +6,7 @@ libcobalt_sources = [
     'mutex.c',
     'pthread.c',
     'semaphore.c',
+    'timerfd.c',
 ]
 
 libcobalt = both_libraries('cobalt', libcobalt_sources,

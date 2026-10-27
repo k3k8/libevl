@@ -14,3 +14,12 @@ install_headers(
     libcobalt_headers,
     subdir : 'cobalt'
 )
+
+libcobalt_sys_headers = [
+    'cobalt/sys/timerfd.h',
+]
+
+install_headers(
+    libcobalt_sys_headers,
+    subdir : 'cobalt/sys'
+)
