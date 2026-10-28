@@ -24,6 +24,9 @@ int evli_get_timer(int efd, struct itimerspec *value);
 
 int evli_get_timer_overruns(int efd);
 
+int evli_set_timer_signal(int efd, fundle_t target,
+			int signo, int tid, __u64 value, int flags);
+
 #ifdef __cplusplus
 }
 #endif

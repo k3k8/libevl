@@ -66,3 +66,17 @@ int evli_get_timer_overruns(int efd)
 
 	return overruns > INT_MAX ? INT_MAX : (int)overruns;
 }
+
+int evli_set_timer_signal(int efd, fundle_t target,
+			int signo, int tid, __u64 value, int flags)
+{
+	struct evl_timerfd_sigreq req = {
+		.value = value,
+		.target = target,
+		.signo = signo,
+		.tid = tid,
+		.flags = flags,
+	};
+
+	return __evl_transparent_call(efd, ioctl, EVL_TFDIOC_SET_SIGNAL, &req);
+}
