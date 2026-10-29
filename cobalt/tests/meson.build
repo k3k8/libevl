@@ -22,6 +22,8 @@ cobalt_test_programs = [
     'sem-timedwait',
     'sem-trywait',
     'sem-wait',
+    'stdio-fclose',
+    'stdio-stdout',
     'timerfd-oneshot',
     'timerfd-periodic',
 ]

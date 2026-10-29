@@ -7,6 +7,7 @@ cobalt_cplus_test_programs = [
     'pthread',
     'sched',
     'semaphore',
+    'stdio',
     'timerfd',
 ]
 
