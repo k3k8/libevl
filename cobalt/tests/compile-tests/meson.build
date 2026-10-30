@@ -8,6 +8,7 @@ cobalt_cplus_test_programs = [
     'sched',
     'semaphore',
     'stdio',
+    'syslog',
     'timerfd',
 ]
 

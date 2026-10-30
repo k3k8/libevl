@@ -8,6 +8,7 @@ libcobalt_sources = [
     'sched.c',
     'semaphore.c',
     'stdio.c',
+    'syslog.c',
     'timerfd.c',
 ]
 

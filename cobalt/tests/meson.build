@@ -24,6 +24,7 @@ cobalt_test_programs = [
     'sem-wait',
     'stdio-fclose',
     'stdio-stdout',
+    'syslog-relay',
     'timerfd-oneshot',
     'timerfd-periodic',
 ]
