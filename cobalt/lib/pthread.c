@@ -13,6 +13,7 @@
 #include <evl/sched.h>
 #include <evl/factory-abi.h>
 #include <evl/intrinsics/thread.h>
+#include <evl/intrinsics/signal.h>
 #include <cobalt/pthread.h>
 #include <evl/intrinsics/hashmap.h>
 #include "internal.h"
@@ -368,12 +369,16 @@ COBALT_IMPL(int, pthread_setschedprio, (pthread_t ptid, int prio))
 
 COBALT_IMPL(int, pthread_kill, (pthread_t ptid, int sig))
 {
-	/*
-	 * Regular signals are an in-band business, the target is
-	 * switched in-band by the kernel for handling them if
-	 * needed.
-	 */
-	return pthread_kill(ptid, sig);
+	fundle_t fundle;
+	int ret;
+
+	fundle = __evl_cobalt_lookup_thread(ptid);
+	if (fundle == EVL_NO_HANDLE)
+		return pthread_kill(ptid, sig);
+
+	ret = evli_sigsend(fundle, sig, SI_USER, 0, 0);
+
+	return ret ? __evl_cobalt_thread_error(ret) : 0;
 }
 
 COBALT_IMPL(int, pthread_join, (pthread_t ptid, void **retval))
