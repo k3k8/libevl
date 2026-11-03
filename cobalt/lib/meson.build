@@ -10,6 +10,7 @@ libcobalt_sources = [
     'signal.c',
     'stdio.c',
     'syslog.c',
+    'timer.c',
     'timerfd.c',
 ]
 

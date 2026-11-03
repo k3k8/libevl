@@ -9,6 +9,7 @@
 
 #include <errno.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <pthread.h>
 #include <semaphore.h>
 #include <sys/types.h>
@@ -104,6 +105,16 @@ static inline bool __evl_cobalt_valid_clock(clockid_t clock_id)
 }
 
 extern pthread_mutex_t __evl_cobalt_lazy_init_lock;
+
+static inline int __evl_cobalt_timer_fd(timer_t timerid)
+{
+	return (int)(intptr_t)timerid;
+}
+
+static inline timer_t __evl_cobalt_timer_id(int efd)
+{
+	return (timer_t)(intptr_t)efd;
+}
 
 int __evl_cobalt_init(void);
 

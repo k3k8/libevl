@@ -10,7 +10,12 @@
 #include <time.h>
 #include <unistd.h>
 #include <sys/time.h>
+#include <signal.h>
 #include <cobalt/wrappers.h>
+
+#ifndef sigev_notify_thread_id	/* Grrr.. */
+#define sigev_notify_thread_id	_sigev_un._tid
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -42,6 +47,22 @@ COBALT_DECL(int, gettimeofday,
 	(struct timeval *__restrict tv, void *__restrict tz));
 
 COBALT_DECL(time_t, time, (time_t *tloc));
+
+COBALT_DECL(int, timer_settime,
+	(timer_t timerid, int flags,
+		const struct itimerspec *__restrict new_value,
+		struct itimerspec *__restrict old_value));
+
+COBALT_DECL(int, timer_gettime,
+	(timer_t timerid, struct itimerspec *curr_value));
+
+COBALT_DECL(int, timer_getoverrun, (timer_t timerid));
+
+COBALT_DECL(int, timer_create,
+	(clockid_t clockid, struct sigevent *__restrict evp,
+		timer_t *__restrict timerid));
+
+COBALT_DECL(int, timer_delete, (timer_t timerid));
 
 #ifdef __cplusplus
 }

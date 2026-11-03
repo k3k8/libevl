@@ -10,6 +10,7 @@ cobalt_cplus_test_programs = [
     'signal',
     'stdio',
     'syslog',
+    'timer',
     'timerfd',
 ]
 

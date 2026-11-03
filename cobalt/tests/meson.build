@@ -32,6 +32,9 @@ cobalt_test_programs = [
     'syslog-relay',
     'timerfd-oneshot',
     'timerfd-periodic',
+    'timer-oneshot',
+    'timer-overrun',
+    'timer-periodic',
 ]
 
 foreach t : cobalt_test_programs
