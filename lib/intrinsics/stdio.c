@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include <evl/sys.h>
+#include <evl/intrinsics/sys.h>
 #include <evl/syscall.h>
 #include <evl/factory-abi.h>
 #include <evl/proxy-abi.h>
@@ -106,7 +106,7 @@ int evli_attach_stream(FILE *fp)
 	attrs.fd = fd;
 	attrs.bufsz = STREAM_BUFSZ;
 	attrs.granularity = 0;
-	fd = evl_create_element(EVL_PROXY_DEV, NULL, &attrs,
+	fd = evli_create_element(EVL_PROXY_DEV, NULL, &attrs,
 				EVL_CLONE_PRIVATE|EVL_CLONE_OUTPUT, NULL);
 	if (fd < 0)
 		goto out;
@@ -161,7 +161,7 @@ static int get_stream_fd(FILE *fp)
 		return fd;
 
 	/* This is an implicit lib bootstrap point. */
-	ret = evl_init();
+	ret = evli_init();
 	if (ret)
 		return ret;
 

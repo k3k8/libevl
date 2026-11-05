@@ -7,8 +7,9 @@
 #include <errno.h>
 #include <time.h>
 #include <unistd.h>
+#include <fcntl.h>
 #include <sys/ioctl.h>
-#include <evl/sys.h>
+#include <evl/intrinsics/sys.h>
 #include <evl/syscall.h>
 #include <evl/intrinsics/clock.h>
 #include "internal.h"
@@ -132,21 +133,21 @@ int evli_attach_clocks(void)
 	struct timespec dummy;
 	int ret;
 
-	mono_clockfd = evl_open_element(EVL_CLOCK_DEV,
+	mono_clockfd = evli_open_element(EVL_CLOCK_DEV, O_RDWR,
 					EVL_CLOCK_MONOTONIC_DEV);
 	if (mono_clockfd < 0) {
 		ret = mono_clockfd;
 		goto fail;
 	}
 
-	mono_raw_clockfd = evl_open_element(EVL_CLOCK_DEV,
+	mono_raw_clockfd = evli_open_element(EVL_CLOCK_DEV, O_RDWR,
 					EVL_CLOCK_MONOTONIC_RAW_DEV);
 	if (mono_raw_clockfd < 0) {
 		ret = mono_raw_clockfd;
 		goto fail;
 	}
 
-	real_clockfd = evl_open_element(EVL_CLOCK_DEV,
+	real_clockfd = evli_open_element(EVL_CLOCK_DEV, O_RDWR,
 					EVL_CLOCK_REALTIME_DEV);
 	if (real_clockfd < 0) {
 		ret = real_clockfd;

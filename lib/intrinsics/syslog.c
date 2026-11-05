@@ -16,7 +16,7 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <evl/atomic.h>
-#include <evl/sys.h>
+#include <evl/intrinsics/sys.h>
 #include <evl/syscall.h>
 #include <evl/factory-abi.h>
 #include <evl/proxy-abi.h>
@@ -164,7 +164,7 @@ static int connect_syslog(struct syslog_state *st)
 	int type = SOCK_DGRAM, fd, ret;
 	struct evl_proxy_attrs attrs;
 
-	ret = evl_init();
+	ret = evli_init();
 	if (ret)
 		return ret;
 
@@ -187,7 +187,7 @@ retry:
 	attrs.fd = fd;
 	attrs.bufsz = SYSLOG_BUFSZ;
 	attrs.granularity = 0;
-	ret = evl_create_element(EVL_PROXY_DEV, NULL, &attrs,
+	ret = evli_create_element(EVL_PROXY_DEV, NULL, &attrs,
 				EVL_CLONE_PRIVATE|EVL_CLONE_OUTPUT|EVL_CLONE_PACKET,
 				NULL);
 	if (ret < 0) {

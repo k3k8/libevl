@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <sys/ioctl.h>
 #include <evl/compiler.h>
-#include <evl/sys.h>
+#include <evl/intrinsics/sys.h>
 #include <evl/syscall.h>
 #include <evl/factory-abi.h>
 #include <evl/control-abi.h>
@@ -53,7 +53,7 @@ int evli_attach_thread(struct evli_thread *thread,
 			return -ENOMEM;
 	}
 
-	efd = evl_create_element(EVL_THREAD_DEV, name, NULL, flags, &eids);
+	efd = evli_create_element(EVL_THREAD_DEV, name, NULL, flags, &eids);
 	if (name)
 		free(name);
 	if (efd < 0)

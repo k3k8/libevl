@@ -59,6 +59,7 @@ libevl_intrinsics_headers = [
     'evl/intrinsics/signal.h',
     'evl/intrinsics/stdio.h',
     'evl/intrinsics/syslog.h',
+    'evl/intrinsics/sys.h',
     'evl/intrinsics/thread.h',
     'evl/intrinsics/timer.h',
 ]
