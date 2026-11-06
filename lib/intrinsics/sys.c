@@ -19,7 +19,11 @@
 #include <evl/version.h>
 #include <evl/factory-abi.h>
 #include <evl/control-abi.h>
+#include <evl/intrinsics/clock.h>
 #include <evl/intrinsics/sys.h>
+#include <valgrind/valgrind.h>
+#include <asm/evl/vdso.h>
+#include "parse_vdso.h"
 #include "internal.h"
 
 #ifndef EVL_ABI_BASE
@@ -58,6 +62,7 @@ static void atfork_unmap_shmem(void)
 		__evl_ctlfd = -1;
 	}
 
+	evli_detach_clocks();
 	init_once = PTHREAD_ONCE_INIT;
 }
 
@@ -125,11 +130,15 @@ static inline int generic_init(void)
 		goto fail;
 	}
 
+	ret = evli_attach_clocks();
+	if (ret)
+		goto fail;
+
 	shmem = mmap(NULL, core_info.shm_size, PROT_READ|PROT_WRITE,
 		MAP_SHARED, ctlfd, 0);
 	if (shmem == MAP_FAILED) {
 		ret = -errno;
-		goto fail;
+		goto fail_clocks;
 	}
 
 	pthread_once(&atfork_once, do_atfork_once);
@@ -137,15 +146,34 @@ static inline int generic_init(void)
 	__evl_shared_memory = shmem;
 
 	return 0;
+fail_clocks:
+	evli_detach_clocks();
 fail:
 	close(ctlfd);
 
 	return ret;
 }
 
+static void resolve_vdso_calls(void)
+{
+	/*
+	 * We have no vDSO if running on Valgrind, always use fallback
+	 * calls.
+	 */
+	if (RUNNING_ON_VALGRIND)
+		return;
+
+	evl_init_vdso();
+
+	evli_set_clock_reader(evl_request_vdso(__EVL_VDSO_KVERSION,
+					__EVL_VDSO_GETTIME));
+}
+
 static int do_init(void)
 {
 	int ret;
+
+	resolve_vdso_calls();
 
 	ret = mlockall(MCL_CURRENT | MCL_FUTURE);
 	if (ret)

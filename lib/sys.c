@@ -12,15 +12,12 @@
 #include <stdlib.h>
 #include <pthread.h>
 #include <memory.h>
-#include <valgrind/valgrind.h>
 #include <evl/sys.h>
 #include <evl/version.h>
 #include <evl/net/device.h>
 #include <evl/signal-abi.h>
 #include <evl/intrinsics/sys.h>
 #include <sys/types.h>
-#include <asm/evl/vdso.h>
-#include "parse_vdso.h"
 #include "internal.h"
 
 static pthread_once_t init_once = PTHREAD_ONCE_INIT;
@@ -31,7 +28,6 @@ static int init_status;
 
 static void atfork_reinit(void)
 {
-	__evl_detach_clocks();
 	init_once = PTHREAD_ONCE_INIT;
 }
 
@@ -40,32 +36,11 @@ static void do_atfork_once(void)
 	pthread_atfork(NULL, NULL, atfork_reinit);
 }
 
-static void resolve_vdso_calls(void)
-{
-	/*
-	 * We have no vDSO if running on Valgrind, always use fallback
-	 * calls.
-	 */
-	if (RUNNING_ON_VALGRIND)
-		return;
-
-	evl_init_vdso();
-
-	__evl_clock_gettime = evl_request_vdso(__EVL_VDSO_KVERSION,
-					__EVL_VDSO_GETTIME);
-}
-
 static int do_init(void)
 {
 	int ret;
 
-	resolve_vdso_calls();
-
 	ret = evli_init();
-	if (ret)
-		return ret;
-
-	ret = __evl_attach_clocks();
 	if (ret)
 		return ret;
 

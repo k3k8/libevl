@@ -10,19 +10,16 @@
 #include <evl/sys.h>
 #include <evl/syscall.h>
 #include <evl/timer.h>
+#include <evl/intrinsics/clock.h>
 #include "internal.h"
 
 int evl_new_timer(int clockfd)
 {
 	int ret, efd = -1;
 
-	if (__evl_mono_clockfd < 0)
-		return -ENXIO;
-
-	if (clockfd == EVL_CLOCK_MONOTONIC)
-		clockfd = __evl_mono_clockfd;
-	else if (clockfd == EVL_CLOCK_REALTIME)
-		clockfd = __evl_real_clockfd;
+	clockfd = evli_clock_fd(clockfd);
+	if (clockfd < 0)
+		return clockfd;
 
 	ret = ioctl(clockfd, EVL_CLKIOC_NEW_TIMER, &efd);
 	if (ret)
