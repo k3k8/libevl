@@ -78,11 +78,47 @@ fundle_t evli_lookup_thread(pid_t vpid)
 	return ret ? EVL_NO_HANDLE : lookup.fundle;
 }
 
+static long long default_quantum = EVLI_RR_QUANTUM_NS;
+
+void evli_init_default_quantum(void)
+{
+	FILE *fp;
+	int ms;
+
+	/*
+	 * Use the kernel default for RR quantum, or 100ms if we can't
+	 * figure it out from reading /proc/sys.
+	 */
+	fp = fopen("/proc/sys/kernel/sched_rr_timeslice_ms", "r");
+	if (fp == NULL)
+		return;
+
+	if (fscanf(fp, "%d", &ms) == 1 && ms > 0)
+		default_quantum = ms * 1000000LL;
+
+	fclose(fp);
+}
+
+void evli_set_default_quantum(struct evl_sched_attrs *attrs)
+{
+	if (attrs->sched_policy != SCHED_RR ||
+		attrs->sched_rr_quantum.tv_sec ||
+		attrs->sched_rr_quantum.tv_nsec)
+		return;
+
+	attrs->sched_rr_quantum.tv_sec = default_quantum / 1000000000;
+	attrs->sched_rr_quantum.tv_nsec = default_quantum % 1000000000;
+}
+
 int evli_set_schedattr(fundle_t fundle,
 		const struct evl_sched_attrs *attrs)
 {
+	struct evl_sched_attrs _attrs = *attrs;
+
+	evli_set_default_quantum(&_attrs);
+
 	return __evl_transparent_functl(fundle,
-					EVL_THRIOC_SET_SCHEDPARAM, attrs);
+					EVL_THRIOC_SET_SCHEDPARAM, &_attrs);
 }
 
 int evli_get_schedattr(fundle_t fundle,

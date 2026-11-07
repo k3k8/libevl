@@ -64,6 +64,12 @@ void evli_clear_tls(void);
 
 fundle_t evli_lookup_thread(pid_t vpid);
 
+#define EVLI_RR_QUANTUM_NS	100000000
+
+void evli_init_default_quantum(void);
+
+void evli_set_default_quantum(struct evl_sched_attrs *attrs);
+
 int evli_set_schedattr(fundle_t fundle,
 		const struct evl_sched_attrs *attrs);
 
