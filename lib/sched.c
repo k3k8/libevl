@@ -15,8 +15,12 @@
 
 int evl_set_schedattr(int efd, const struct evl_sched_attrs *attrs)
 {
+	struct evl_sched_attrs _attrs = *attrs;
+
+	evli_set_default_quantum(&_attrs);
+
 	return __evl_transparent_call(efd, ioctl,
-				EVL_THRIOC_SET_SCHEDPARAM, attrs);
+				EVL_THRIOC_SET_SCHEDPARAM, &_attrs);
 }
 
 int evl_get_schedattr(int efd, struct evl_sched_attrs *attrs)

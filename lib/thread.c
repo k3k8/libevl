@@ -92,6 +92,7 @@ int evl_attach_thread(int flags, const char *fmt, ...)
 	memset(&attrs, 0, sizeof(attrs));
 	attrs.sched_policy = policy;
 	attrs.sched_priority = priority;
+	evli_set_default_quantum(&attrs);
 	ret = oob_ioctl(efd, EVL_THRIOC_SET_SCHEDPARAM, &attrs);
 	if (ret) {
 		ret = -errno;

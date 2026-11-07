@@ -21,6 +21,7 @@
 #include <evl/control-abi.h>
 #include <evl/intrinsics/clock.h>
 #include <evl/intrinsics/sys.h>
+#include <evl/intrinsics/thread.h>
 #include <valgrind/valgrind.h>
 #include <asm/evl/vdso.h>
 #include "parse_vdso.h"
@@ -133,6 +134,8 @@ static inline int generic_init(void)
 	ret = evli_attach_clocks();
 	if (ret)
 		goto fail;
+
+	evli_init_default_quantum();
 
 	shmem = mmap(NULL, core_info.shm_size, PROT_READ|PROT_WRITE,
 		MAP_SHARED, ctlfd, 0);
