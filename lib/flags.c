@@ -180,16 +180,12 @@ int evl_timedwait_flags(struct evl_flags *flg,
 int evl_wait_some_flags(struct evl_flags *flg,
 			int bits, int *r_bits)
 {
-	struct timespec timeout = { .tv_sec = 0, .tv_nsec = 0 };
-
-	return evl_timedwait_some_flags(flg, bits, &timeout, r_bits);
+	return evl_timedwait_some_flags(flg, bits, NULL, r_bits);
 }
 
 int evl_wait_exact_flags(struct evl_flags *flg,	int bits)
 {
-	struct timespec timeout = { .tv_sec = 0, .tv_nsec = 0 };
-
-	return evl_timedwait_exact_flags(flg, bits, &timeout);
+	return evl_timedwait_exact_flags(flg, bits, NULL);
 }
 
 int evl_wait_flags(struct evl_flags *flg,

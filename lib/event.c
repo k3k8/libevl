@@ -270,7 +270,5 @@ int evl_timedwait_event(struct evl_event *event,
 
 int evl_wait_event(struct evl_event *event, struct evl_mutex *mutex)
 {
-	struct timespec timeout = { .tv_sec = 0, .tv_nsec = 0 };
-
-	return evl_timedwait_event(event, mutex, &timeout);
+	return evl_timedwait_event(event, mutex, NULL);
 }

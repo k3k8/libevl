@@ -75,7 +75,5 @@ int evl_timedpoll(int efd, struct evl_poll_event *pollset,
 
 int evl_poll(int efd, struct evl_poll_event *pollset, int nrset)
 {
-	struct timespec timeout = { .tv_sec = 0, .tv_nsec = 0 };
-
-	return do_poll(efd, pollset, nrset, &timeout);
+	return do_poll(efd, pollset, nrset, NULL);
 }

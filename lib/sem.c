@@ -164,9 +164,7 @@ slow_path:
 
 int evl_get_sem(struct evl_sem *sem)
 {
-	struct timespec timeout = { .tv_sec = 0, .tv_nsec = 0 };
-
-	return evl_timedget_sem(sem, &timeout);
+	return evl_timedget_sem(sem, NULL);
 }
 
 int evl_tryget_sem(struct evl_sem *sem)

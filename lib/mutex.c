@@ -198,9 +198,7 @@ int evl_timedlock_mutex(struct evl_mutex *mutex,
 
 int evl_lock_mutex(struct evl_mutex *mutex)
 {
-	struct timespec timeout = { .tv_sec = 0, .tv_nsec = 0 };
-
-	return evl_timedlock_mutex(mutex, &timeout);
+	return evl_timedlock_mutex(mutex, NULL);
 }
 
 int evl_trylock_mutex(struct evl_mutex *mutex)
