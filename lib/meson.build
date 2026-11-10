@@ -28,6 +28,7 @@ libevl_sources = [
     'intrinsics/gate.c',
     'intrinsics/hashmap.c',
     'intrinsics/monitor.c',
+    'intrinsics/mq.c',
     'intrinsics/sem.c',
     'intrinsics/signal.c',
     'intrinsics/sys.c',

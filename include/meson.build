@@ -57,6 +57,7 @@ libevl_intrinsics_headers = [
     'evl/intrinsics/gate.h',
     'evl/intrinsics/hashmap.h',
     'evl/intrinsics/monitor.h',
+    'evl/intrinsics/mq.h',
     'evl/intrinsics/sem.h',
     'evl/intrinsics/signal.h',
     'evl/intrinsics/stdio.h',
