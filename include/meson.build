@@ -27,6 +27,7 @@ libevl_headers = [
     'evl/flags.h',
     'evl/heap.h',
     'evl/list.h',
+    'evl/mq.h',
     'evl/mutex.h',
     'evl/observable.h',
     'evl/poll.h',

@@ -5,6 +5,7 @@ libevl_sources = [
     'event.c',
     'flags.c',
     'heap.c',
+    'mq.c',
     'mutex.c',
     'net.c',
     'observable.c',

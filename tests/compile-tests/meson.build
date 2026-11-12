@@ -6,6 +6,7 @@ cplus_test_programs = [
     'flags',
     'heap',
     'init',
+    'mq',
     'mutex',
     'observable',
     'poll',
