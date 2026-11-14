@@ -3,6 +3,7 @@
 cobalt_cplus_test_programs = [
     'clock',
     'cond',
+    'mqueue',
     'mutex',
     'pthread',
     'sched',

@@ -57,6 +57,7 @@ static void fill_siginfo(const struct evl_siginfo *si, siginfo_t *info)
 		memcpy(&info->si_value, &si->value, sizeof(info->si_value));
 		break;
 	case SI_QUEUE:
+	case SI_MESGQ:
 		memcpy(&info->si_value, &si->value, sizeof(info->si_value));
 		__fallthrough;
 	case SI_USER:

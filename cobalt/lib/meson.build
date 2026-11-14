@@ -3,6 +3,7 @@ libcobalt_sources = [
     'clock.c',
     'cond.c',
     'internal.c',
+    'mqueue.c',
     'mutex.c',
     'pthread.c',
     'sched.c',
