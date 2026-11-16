@@ -91,7 +91,7 @@ test_programs = [
 foreach t : test_programs
     x = executable(t, t + '.c',
     install : true,
-    install_dir : libexec_evl + '/tests',
+    install_dir : evl_cmddir + '/tests',
     dependencies : [ libtest_dep, libevl_dep ]
 )
 endforeach
@@ -105,7 +105,7 @@ foreach t : test_programs_with_m
     x = executable(t, t + '.c',
     c_args : '-Wno-array-bounds',
     install : true,
-    install_dir : libexec_evl + '/tests',
+    install_dir : evl_cmddir + '/tests',
     dependencies : [ libtest_dep, libevl_dep, m_dep ]
 )
 endforeach
@@ -120,7 +120,7 @@ atomic_dep = cc.find_library('atomic', required : true)
 foreach t : test_programs_with_atomic
     x = executable(t, t + '.c',
     install : true,
-    install_dir : libexec_evl + '/tests',
+    install_dir : evl_cmddir + '/tests',
     dependencies : [ libtest_dep, libevl_dep, atomic_dep ]
 )
 endforeach
@@ -131,7 +131,7 @@ test_scripts = [
 
 foreach t : test_scripts
     install_data(t,
-        install_dir : libexec_evl + '/tests',
+        install_dir : evl_cmddir + '/tests',
         install_mode : 'rwxr-xr-x'
     )
 endforeach

@@ -46,7 +46,7 @@ foreach t : cobalt_test_programs
     x = executable('cobalt-' + t, t + '.c',
     include_directories : [ include_directories('../../evl/tests') ],
     install : true,
-    install_dir : libexec_evl + '/tests',
+    install_dir : evl_cmddir + '/tests',
     dependencies : [ libtest_dep, libcobalt_dep ]
 )
 endforeach

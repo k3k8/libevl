@@ -270,7 +270,7 @@ static void usage(char *arg0)
 {
         fprintf(stderr, "usage: %s [options]:\n", basename(arg0));
         fprintf(stderr, "-f --file=<.config>     Kconfig file to check [=/proc/config.gz]\n");
-        fprintf(stderr, "-L --check-list=<file>  configuration check list [=$libexec/kconf-checklist.evl]\n");
+        fprintf(stderr, "-L --check-list=<file>  configuration check list [=$EVL_CMDDIR/kconf-checklist.evl]\n");
         fprintf(stderr, "-a --arch=<cpuarch>     CPU architecture assumed\n");
         fprintf(stderr, "-H --hash-size=<N>      set the hash table size [=16384]\n");
         fprintf(stderr, "-q --quiet              suppress output\n");

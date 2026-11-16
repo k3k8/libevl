@@ -67,11 +67,6 @@ if libevl_arch == 'riscv64'
     libevl_arch = 'riscv'
 endif
 
-post_install = find_program('post-install.sh',
-    dirs : libevl_scripts,
-    required : true
-)
-
 # DSO version should NOT follow the semantic versioning scheme
 # otherwise used for the package. It should be of the form
 # <current>.<revision>.<age>, following libtool scheme:
@@ -87,7 +82,7 @@ libevl_dso_version = '9.1.0'
 
 libcobalt_dso_version = '0.1.0'
 
-libexec_evl = get_option('libexecdir') / 'evl'
+evl_cmddir = get_option('libdir') / 'evl'
 
 build_posix = get_option('posix')
 
@@ -104,5 +99,3 @@ if build_posix
     subdir('cobalt/tests')
 endif
 subdir('tidbits')
-
-meson.add_install_script(post_install)
