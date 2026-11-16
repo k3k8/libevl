@@ -194,27 +194,21 @@ static int apply_checklist(FILE *checkfp, const char *cpuarch)
 			token = next_token(&next);
 			if (*token == '=') {
 				free(token);
-				if (!e) {
-					if (!notcond)
-						goto skip;
-				} else {
-					token = next_token(&next);
-					cmp = !strcmp(token, e->data);
-					if (!((cmp && !notcond) || (!cmp && notcond))) {
-						free(token);
-						goto skip;
-					}
-					ret = asprintf(&condexpr, " and %s=%s", e->key, token);
-				}
-			} else {
-				if (!((e && !notcond) || (!e && notcond)))
+				token = next_token(&next);
+				cmp = !strcmp(token, e ? e->data : "n");
+				free(token);
+				if (!((cmp && !notcond) || (!cmp && notcond)))
 					goto skip;
-				ret = asprintf(&condexpr, " and %s=%s",
-					condsym, e ? (const char *)e->data : "n");
+				token = next_token(&next);
+			} else {
+				if (!((e && !notcond) || (!e && notcond))) {
+					free(token);
+					goto skip;
+				}
 			}
+			ret = asprintf(&condexpr, " and %s=%s",
+				condsym, e ? (const char *)e->data : "n");
 			(void)ret;
-			free(token);
-			token = next_token(&next);
 		}
 
 		if (!strcmp(token, "on")) {
@@ -251,9 +245,10 @@ static int apply_checklist(FILE *checkfp, const char *cpuarch)
 			failed++;
 		}
 
+	skip:
 		if (condexpr)
 			free(condexpr);
-	skip:
+
 		if (condsym)
 			free(condsym);
 
