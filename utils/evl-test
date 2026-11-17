@@ -107,9 +107,13 @@ if test x$help = xtrue; then
    exit 0
 fi
 
-unset EVL_ON_VM
-if $(systemd-detect-virt --vm --quiet 2>/dev/null); then
-    export EVL_ON_VM=y
+if test -z "$EVL_ON_VM"; then
+    if command -v systemd-detect-virt >/dev/null 2>&1; then
+	systemd-detect-virt --vm --quiet && export EVL_ON_VM=y
+    elif grep -qw hypervisor /proc/cpuinfo 2>/dev/null ||
+	 grep -qs linux,dummy-virt /proc/device-tree/compatible; then
+	export EVL_ON_VM=y
+    fi
 fi
 
 if test -z "$test_list"; then
