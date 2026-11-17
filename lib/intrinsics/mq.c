@@ -295,6 +295,8 @@ static int post_count(struct evli_monitor *mon, bool *was_empty)
 	}
 
 	*was_empty = val == 0;
+	/* Pairs with smp_mb__after_atomic() on pollrefs in the core. */
+	atomic_fence_seqcst();
 	if (!is_polled(sst))
 		return 0;
 

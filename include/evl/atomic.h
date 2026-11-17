@@ -35,6 +35,8 @@ typedef _Atomic(__u32) uatomic_t;
 #define atomic_set_seqcst(__ptr, __val)	\
 	atomic_store_explicit(__ptr, __val, __ATOMIC_SEQ_CST)
 
+#define atomic_fence_seqcst()	atomic_thread_fence(__ATOMIC_SEQ_CST)
+
 #define atomic_fetch_add_acqrel(__ptr, __val)	\
 	atomic_fetch_add_explicit(__ptr, __val, __ATOMIC_ACQ_REL)
 
@@ -85,6 +87,7 @@ typedef __u32 uatomic_t;
 #define atomic_set(__ptr, __val)			__c11_vs_cplusplus_atomic_mismatch()
 #define atomic_read_seqcst(__ptr)			__c11_vs_cplusplus_atomic_mismatch()
 #define atomic_set_seqcst(__ptr, __val)			__c11_vs_cplusplus_atomic_mismatch()
+#define atomic_fence_seqcst()				__c11_vs_cplusplus_atomic_mismatch()
 #define atomic_fetch_add_acqrel(__ptr, __val)		__c11_vs_cplusplus_atomic_mismatch()
 #define atomic_fetch_sub_acqrel(__ptr, __val)		__c11_vs_cplusplus_atomic_mismatch()
 #define atomic_fetch_and_acqrel(__ptr, __val)		__c11_vs_cplusplus_atomic_mismatch()

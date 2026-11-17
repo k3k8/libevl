@@ -63,6 +63,8 @@ int evli_tryput_sem(struct evli_monitor *sem, __s32 *sigval)
 			return -ENODATA;
 	}
 
+	/* Pairs with smp_mb__after_atomic() on pollrefs in the core. */
+	atomic_fence_seqcst();
 	if (is_polled(sst)) {
 		*sigval = 0;
 		return -ENODATA;
