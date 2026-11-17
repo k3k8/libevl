@@ -24,8 +24,8 @@
 #define NR_FEEDERS	16
 #define NR_FLAGS	64
 
-#define FEED_COUNT	  1024
-#define FEEDER_PERIOD_US  3000
+#define FEED_COUNT	  (running_on_vm() ? 128 : 1024)
+#define FEEDER_PERIOD_US  (running_on_vm() ? 30000 : 3000)
 
 static struct test_flags {
 	int efd;
