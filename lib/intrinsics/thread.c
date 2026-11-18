@@ -128,6 +128,13 @@ int evli_get_schedattr(fundle_t fundle,
 					EVL_THRIOC_GET_SCHEDPARAM, attrs);
 }
 
+int evli_get_thread_state(fundle_t fundle,
+			struct evl_thread_state *statebuf)
+{
+	return __evl_transparent_functl(fundle,
+					EVL_THRIOC_GET_STATE, statebuf);
+}
+
 static int do_thread_mode(fundle_t fundle, int op,
 			__u32 mask, __u32 *oldmask)
 {

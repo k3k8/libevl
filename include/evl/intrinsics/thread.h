@@ -76,6 +76,9 @@ int evli_set_schedattr(fundle_t fundle,
 int evli_get_schedattr(fundle_t fundle,
 		struct evl_sched_attrs *attrs);
 
+int evli_get_thread_state(fundle_t fundle,
+			struct evl_thread_state *statebuf);
+
 int evli_set_thread_mode(fundle_t fundle,
 			__u32 mask, __u32 *oldmask);
 
