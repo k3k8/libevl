@@ -14,7 +14,21 @@ libevl_scripts = meson.project_source_root() / 'meson'
 libevl_version = meson.project_version()
 
 cc = meson.get_compiler('c')
-common_flags = [
+
+# Applications must use the same 64-bit time and file offset types as
+# libevl. These flags are passed on to them via pkg-config.
+time64_flags = [
+  '-D_TIME_BITS=64',
+  '-D_FILE_OFFSET_BITS=64',
+]
+
+if cc.sizeof('time_t',
+	args : time64_flags,
+	prefix : '#include <time.h>') < 8
+    error('libc is not y2038-safe')
+endif
+
+common_flags = time64_flags + [
   '-pipe',
   '-Wstrict-aliasing',
   '-Wno-unused-parameter',
@@ -41,12 +55,6 @@ add_project_arguments(cc.get_supported_arguments(cc_flags), language: 'c')
 cxx = meson.get_compiler('cpp')
 cxx_flags = common_flags
 add_project_arguments(cxx.get_supported_arguments(cxx_flags), language: 'cpp')
-
-if cc.sizeof('time_t',
-	args : ['-D_TIME_BITS=64', '-D_FILE_OFFSET_BITS=64'],
-	prefix : '#include <time.h>') < 8
-    error('libc is not y2038-safe')
-endif
 
 pthread_dep = dependency('threads')
 

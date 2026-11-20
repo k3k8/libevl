@@ -71,4 +71,5 @@ libevl_dep = declare_dependency(link_with : libevl,
 pkg = import('pkgconfig')
 pkg.generate(libevl,
      description : 'API library and utilities for EVL',
+     extra_cflags : time64_flags,
 )
