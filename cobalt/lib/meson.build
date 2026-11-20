@@ -15,6 +15,16 @@ libcobalt_sources = [
     'timerfd.c',
 ]
 
+if build_compat
+    libcobalt_sources += [
+        'compat/io.c',
+        'compat/pthread.c',
+        'compat/sched.c',
+        'compat/select.c',
+        'compat/sys.c',
+    ]
+endif
+
 libcobalt = both_libraries('cobalt', libcobalt_sources,
      include_directories : [ libcobalt_incdirs ],
      install : true,

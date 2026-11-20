@@ -27,3 +27,27 @@ install_headers(
     libcobalt_sys_headers,
     subdir : 'cobalt/sys'
 )
+
+if build_compat
+    libcobalt_compat_headers = [
+        'cobalt/compat/pthread.h',
+        'cobalt/compat/sched.h',
+        'cobalt/compat/unistd.h',
+    ]
+
+    install_headers(
+        libcobalt_compat_headers,
+        subdir : 'cobalt/compat'
+    )
+
+    libcobalt_compat_sys_headers = [
+        'cobalt/compat/sys/cobalt.h',
+        'cobalt/compat/sys/ioctl.h',
+        'cobalt/compat/sys/select.h',
+    ]
+
+    install_headers(
+        libcobalt_compat_sys_headers,
+        subdir : 'cobalt/compat/sys'
+    )
+endif

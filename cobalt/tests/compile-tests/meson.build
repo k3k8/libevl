@@ -21,3 +21,7 @@ foreach t : cobalt_cplus_test_programs
     dependencies : libcobalt_dep
 )
 endforeach
+
+if build_compat
+    subdir('compat')
+endif

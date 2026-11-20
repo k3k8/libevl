@@ -51,4 +51,8 @@ foreach t : cobalt_test_programs
 )
 endforeach
 
+if build_compat
+    subdir('compat')
+endif
+
 subdir('compile-tests')

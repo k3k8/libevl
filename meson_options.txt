@@ -3,3 +3,4 @@ option('install-uapi', type : 'boolean', value : true, description : 'whether to
 option('latmon-port', type : 'integer', value : 2306, description : 'latmon UDP port')
 option('posix', type : 'boolean', value : true, description : 'enable POSIX support')
 
+option('compat', type : 'boolean', value : false, description : 'enable the Xenomai 3 compatibility services in libcobalt')

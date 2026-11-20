@@ -85,6 +85,7 @@ libcobalt_dso_version = '0.1.0'
 evl_cmddir = get_option('libdir') / 'evl'
 
 build_posix = get_option('posix')
+build_compat = build_posix and get_option('compat')
 
 subdir('evl/include')
 subdir('evl/lib')
