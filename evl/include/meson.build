@@ -42,6 +42,7 @@ libevl_headers = [
     'evl/sys.h',
     'evl/thread.h',
     'evl/timer.h',
+    'evl/tracing.h',
     'evl/version.h',
     'evl/xbuf.h',
 ]
