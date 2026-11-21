@@ -228,6 +228,7 @@ static int do_wait(pthread_cond_t *cond, pthread_mutex_t *mutex,
 
 	req.gatefun = evli_monitor_fundle(&m->gate);
 	req.timeout_ptr = (__u64)(uintptr_t)timeout;
+	req.clockfd = EVL_MONITOR_OWNCLOCK;
 	req.value = 0;
 	unwait.ureq.gatefun = req.gatefun;
 	unwait.fundle = evli_monitor_fundle(&c->event);

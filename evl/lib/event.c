@@ -236,6 +236,7 @@ int evl_timedwait_event(struct evl_event *event,
 
 	req.gatefun = evli_monitor_fundle(&mutex->gate);
 	req.timeout_ptr = __evl_ktimespec_ptr64(timeout);
+	req.clockfd = EVL_MONITOR_OWNCLOCK;
 	unwait.ureq.gatefun = req.gatefun;
 	unwait.efd = event->u.active.efd;
 

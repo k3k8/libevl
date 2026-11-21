@@ -227,6 +227,7 @@ COBALT_IMPL(int, pthread_mutex_destroy, (pthread_mutex_t *mutex))
 static int do_lock(pthread_mutex_t *mutex, const struct timespec *timeout)
 {
 	struct __evl_cobalt_mutex_desc *m;
+	struct evl_monitor_lockreq req;
 	int ret;
 
 	ret = get_active(mutex, &m);
@@ -237,9 +238,12 @@ static int do_lock(pthread_mutex_t *mutex, const struct timespec *timeout)
 	if (ret != -ENODATA)
 		return -ret;
 
+	req.timeout_ptr = (__u64)(uintptr_t)timeout;
+	req.clockfd = EVL_MONITOR_OWNCLOCK;
+
 	do
 		ret = oob_functl(evli_monitor_fundle(&m->gate),
-				EVL_MONIOC_ENTER, timeout);
+				EVL_MONIOC_ENTER, &req);
 	while (ret && errno == EINTR);
 
 	return ret ? errno : 0;

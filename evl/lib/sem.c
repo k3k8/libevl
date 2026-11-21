@@ -157,6 +157,7 @@ int evl_timedget_sem(struct evl_sem *sem, const struct timespec *timeout)
 slow_path:
 	req.gatefun = EVL_NO_HANDLE;
 	req.timeout_ptr = __evl_ktimespec_ptr64(timeout);
+	req.clockfd = EVL_MONITOR_OWNCLOCK;
 	req.value = 0;		/* dummy */
 
 	return __evl_conforming_call(sem->u.active.efd, ioctl, EVL_MONIOC_WAIT, &req);

@@ -178,6 +178,7 @@ static int do_wait(sem_t *sem, const struct timespec *timeout)
 slow_path:
 	req.gatefun = EVL_NO_HANDLE;
 	req.timeout_ptr = (__u64)(uintptr_t)timeout;
+	req.clockfd = EVL_MONITOR_OWNCLOCK;
 	req.value = 0;
 
 	return blocking_functl(evli_monitor_fundle(&s->sem),

@@ -183,14 +183,18 @@ static int try_lock(struct evl_mutex *mutex)
 int evl_timedlock_mutex(struct evl_mutex *mutex,
 			const struct timespec *timeout)
 {
+	struct evl_monitor_lockreq req;
 	int ret;
 
 	ret = try_lock(mutex);
 	if (ret != -ENODATA)
 		return ret;
 
+	req.timeout_ptr = __evl_ktimespec_ptr64(timeout);
+	req.clockfd = EVL_MONITOR_OWNCLOCK;
+
 	do
-		ret = oob_ioctl(mutex->u.active.efd, EVL_MONIOC_ENTER, timeout);
+		ret = oob_ioctl(mutex->u.active.efd, EVL_MONIOC_ENTER, &req);
 	while (ret && errno == EINTR);
 
 	return ret ? -errno : 0;

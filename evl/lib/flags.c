@@ -143,6 +143,7 @@ static int do_timedwait_flags(struct evl_flags *flg,
 
 	req.gatefun = EVL_NO_HANDLE;
 	req.timeout_ptr = __evl_ktimespec_ptr64(timeout);
+	req.clockfd = EVL_MONITOR_OWNCLOCK;
 	req.value = bits;
 
 	ret = __evl_conforming_call(flg->u.active.efd, ioctl,
