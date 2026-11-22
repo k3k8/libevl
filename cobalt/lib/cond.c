@@ -205,7 +205,7 @@ static void unwait_cond(void *data)
 }
 
 static int do_wait(pthread_cond_t *cond, pthread_mutex_t *mutex,
-		const struct timespec *timeout)
+		const struct timespec *timeout, __u32 clockfd)
 {
 	struct __evl_cobalt_mutex_desc *m = mutex_to_evl(mutex);
 	struct __evl_cobalt_cond_desc *c;
@@ -228,7 +228,7 @@ static int do_wait(pthread_cond_t *cond, pthread_mutex_t *mutex,
 
 	req.gatefun = evli_monitor_fundle(&m->gate);
 	req.timeout_ptr = (__u64)(uintptr_t)timeout;
-	req.clockfd = EVL_MONITOR_OWNCLOCK;
+	req.clockfd = clockfd;
 	req.value = 0;
 	unwait.ureq.gatefun = req.gatefun;
 	unwait.fundle = evli_monitor_fundle(&c->event);
@@ -261,7 +261,7 @@ static int do_wait(pthread_cond_t *cond, pthread_mutex_t *mutex,
 COBALT_IMPL(int, pthread_cond_wait,
 	(pthread_cond_t *__restrict cond, pthread_mutex_t *__restrict mutex))
 {
-	return do_wait(cond, mutex, NULL);
+	return do_wait(cond, mutex, NULL, EVL_MONITOR_OWNCLOCK);
 }
 
 COBALT_IMPL(int, pthread_cond_timedwait,
@@ -271,7 +271,17 @@ COBALT_IMPL(int, pthread_cond_timedwait,
 	if (abstime == NULL)
 		return EINVAL;
 
-	return do_wait(cond, mutex, abstime);
+	return do_wait(cond, mutex, abstime, EVL_MONITOR_OWNCLOCK);
+}
+
+COBALT_IMPL(int, pthread_cond_clockwait,
+	(pthread_cond_t *__restrict cond, pthread_mutex_t *__restrict mutex,
+		clockid_t clock_id, const struct timespec *__restrict abstime))
+{
+	if (abstime == NULL || !__evl_cobalt_valid_clock(clock_id))
+		return EINVAL;
+
+	return do_wait(cond, mutex, abstime, -clock_id);
 }
 
 static int notify_cond(pthread_cond_t *cond, bool broadcast)

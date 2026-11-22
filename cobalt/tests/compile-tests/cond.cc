@@ -36,6 +36,7 @@ int main(int argc, char *argv[])
 	__EVL(pthread_cond_wait)(&static_cond, &mutex);
 	clock_gettime(CLOCK_REALTIME, &timeout);
 	__EVL(pthread_cond_timedwait)(&static_cond, &mutex, &timeout);
+	__EVL(pthread_cond_clockwait)(&static_cond, &mutex, CLOCK_MONOTONIC, &timeout);
 	__EVL(pthread_cond_signal)(&static_cond);
 	__EVL(pthread_cond_broadcast)(&static_cond);
 	__EVL(pthread_mutex_unlock)(&mutex);

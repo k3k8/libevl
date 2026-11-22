@@ -34,6 +34,11 @@ COBALT_DECL(int, pthread_mutex_timedlock,
 	(pthread_mutex_t *__restrict mutex,
 		const struct timespec *__restrict to));
 
+COBALT_DECL(int, pthread_mutex_clocklock,
+	(pthread_mutex_t *__restrict mutex,
+		clockid_t clock_id,
+		const struct timespec *__restrict to));
+
 COBALT_DECL(int, pthread_mutex_trylock, (pthread_mutex_t *mutex));
 
 COBALT_DECL(int, pthread_mutex_unlock, (pthread_mutex_t *mutex));

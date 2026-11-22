@@ -158,7 +158,7 @@ COBALT_IMPL(int, sem_post, (sem_t *sem))
 				EVL_MONIOC_SIGNAL, &sigval);
 }
 
-static int do_wait(sem_t *sem, const struct timespec *timeout)
+static int do_wait(sem_t *sem, const struct timespec *timeout, __u32 clockfd)
 {
 	struct __evl_cobalt_sem_desc *s;
 	struct evl_monitor_waitreq req;
@@ -178,7 +178,7 @@ static int do_wait(sem_t *sem, const struct timespec *timeout)
 slow_path:
 	req.gatefun = EVL_NO_HANDLE;
 	req.timeout_ptr = (__u64)(uintptr_t)timeout;
-	req.clockfd = EVL_MONITOR_OWNCLOCK;
+	req.clockfd = clockfd;
 	req.value = 0;
 
 	return blocking_functl(evli_monitor_fundle(&s->sem),
@@ -187,7 +187,7 @@ slow_path:
 
 COBALT_IMPL(int, sem_wait, (sem_t *sem))
 {
-	return do_wait(sem, NULL);
+	return do_wait(sem, NULL, EVL_MONITOR_OWNCLOCK);
 }
 
 COBALT_IMPL(int, sem_timedwait,
@@ -197,7 +197,17 @@ COBALT_IMPL(int, sem_timedwait,
 	if (abs_timeout == NULL)
 		return fail(EINVAL);
 
-	return do_wait(sem, abs_timeout);
+	return do_wait(sem, abs_timeout, EVL_MONITOR_OWNCLOCK);
+}
+
+COBALT_IMPL(int, sem_clockwait,
+	(sem_t *__restrict sem, clockid_t clock_id,
+		const struct timespec *__restrict abs_timeout))
+{
+	if (abs_timeout == NULL || !__evl_cobalt_valid_clock(clock_id))
+		return fail(EINVAL);
+
+	return do_wait(sem, abs_timeout, -clock_id);
 }
 
 COBALT_IMPL(int, sem_trywait, (sem_t *sem))

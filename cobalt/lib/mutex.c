@@ -224,7 +224,8 @@ COBALT_IMPL(int, pthread_mutex_destroy, (pthread_mutex_t *mutex))
 	return 0;
 }
 
-static int do_lock(pthread_mutex_t *mutex, const struct timespec *timeout)
+static int do_lock(pthread_mutex_t *mutex, const struct timespec *timeout,
+		__u32 clockfd)
 {
 	struct __evl_cobalt_mutex_desc *m;
 	struct evl_monitor_lockreq req;
@@ -239,7 +240,7 @@ static int do_lock(pthread_mutex_t *mutex, const struct timespec *timeout)
 		return -ret;
 
 	req.timeout_ptr = (__u64)(uintptr_t)timeout;
-	req.clockfd = EVL_MONITOR_OWNCLOCK;
+	req.clockfd = clockfd;
 
 	do
 		ret = oob_functl(evli_monitor_fundle(&m->gate),
@@ -251,7 +252,7 @@ static int do_lock(pthread_mutex_t *mutex, const struct timespec *timeout)
 
 COBALT_IMPL(int, pthread_mutex_lock, (pthread_mutex_t *mutex))
 {
-	return do_lock(mutex, NULL);
+	return do_lock(mutex, NULL, EVL_MONITOR_OWNCLOCK);
 }
 
 COBALT_IMPL(int, pthread_mutex_timedlock,
@@ -261,7 +262,17 @@ COBALT_IMPL(int, pthread_mutex_timedlock,
 	if (to == NULL)
 		return EINVAL;
 
-	return do_lock(mutex, to);
+	return do_lock(mutex, to, EVL_MONITOR_OWNCLOCK);
+}
+
+COBALT_IMPL(int, pthread_mutex_clocklock,
+	(pthread_mutex_t *__restrict mutex, clockid_t clock_id,
+		const struct timespec *__restrict to))
+{
+	if (to == NULL || !__evl_cobalt_valid_clock(clock_id))
+		return EINVAL;
+
+	return do_lock(mutex, to, -clock_id);
 }
 
 COBALT_IMPL(int, pthread_mutex_trylock, (pthread_mutex_t *mutex))
@@ -332,7 +343,7 @@ COBALT_IMPL(int, pthread_mutex_setprioceiling,
 	if (prioceiling <= 0)
 		return EINVAL;
 
-	ret = do_lock(mutex, NULL);
+	ret = do_lock(mutex, NULL, EVL_MONITOR_OWNCLOCK);
 	if (ret == EDEADLK)
 		locked = false;
 	else if (ret)

@@ -28,6 +28,11 @@ COBALT_DECL(int, sem_timedwait,
 	(sem_t *__restrict sem,
 		const struct timespec *__restrict abs_timeout));
 
+COBALT_DECL(int, sem_clockwait,
+	(sem_t *__restrict sem,
+		clockid_t clock_id,
+		const struct timespec *__restrict abs_timeout));
+
 COBALT_DECL(int, sem_trywait, (sem_t *sem));
 
 COBALT_DECL(int, sem_getvalue,

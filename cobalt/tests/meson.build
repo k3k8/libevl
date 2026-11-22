@@ -4,6 +4,7 @@ cobalt_test_programs = [
     'clock-read',
     'clock-sleep',
     'clock-sleep-errors',
+    'clockwait',
     'cond-broadcast',
     'cond-notify-inband',
     'cond-signal',

@@ -38,6 +38,12 @@ COBALT_DECL(int, pthread_cond_timedwait,
 		pthread_mutex_t *__restrict mutex,
 		const struct timespec *__restrict abstime));
 
+COBALT_DECL(int, pthread_cond_clockwait,
+	(pthread_cond_t *__restrict cond,
+		pthread_mutex_t *__restrict mutex,
+		clockid_t clock_id,
+		const struct timespec *__restrict abstime));
+
 COBALT_DECL(int, pthread_cond_signal, (pthread_cond_t *cond));
 
 COBALT_DECL(int, pthread_cond_broadcast, (pthread_cond_t *cond));

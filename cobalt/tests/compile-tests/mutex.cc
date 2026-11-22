@@ -38,6 +38,7 @@ int main(int argc, char *argv[])
 	__EVL(pthread_mutex_lock)(&static_mutex);
 	clock_gettime(CLOCK_REALTIME, &timeout);
 	__EVL(pthread_mutex_timedlock)(&static_mutex, &timeout);
+	__EVL(pthread_mutex_clocklock)(&static_mutex, CLOCK_MONOTONIC, &timeout);
 	__EVL(pthread_mutex_trylock)(&static_mutex);
 	__EVL(pthread_mutex_unlock)(&static_mutex);
 	__EVL(pthread_mutex_setprioceiling)(&dynamic_mutex, 60, &ceiling);
