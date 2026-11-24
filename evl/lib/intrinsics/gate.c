@@ -177,9 +177,10 @@ int evli_tryunlock_gate(struct evli_monitor *gate)
 }
 
 int evli_set_gate_ceiling(struct evli_monitor *gate,
-			unsigned int ceiling)
+			unsigned int ceiling, unsigned int *old_r)
 {
 	struct __evl_monitor_sstate *gst;
+	__s32 old;
 	int ret;
 
 	if (ceiling == 0)
@@ -194,7 +195,15 @@ int evli_set_gate_ceiling(struct evli_monitor *gate,
 	if (gst->protocol != EVL_GATE_PP)
 		return -EINVAL;
 
-	gst->u.gate.ceiling = ceiling;
+	old = atomic_read(__ATOMIC32(&gst->u.gate.ceiling));
+	for (;;) {
+		if (atomic_try_cmpxchg_weak(__ATOMIC32(&gst->u.gate.ceiling),
+						&old, ceiling))
+			break;
+	}
+
+	if (old_r)
+		*old_r = old;
 
 	return 0;
 }

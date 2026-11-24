@@ -249,7 +249,7 @@ int evl_set_mutex_ceiling(struct evl_mutex *mutex,
 	if (mutex->magic != __MUTEX_ACTIVE_MAGIC)
 		return -EINVAL;
 
-	return evli_set_gate_ceiling(&mutex->gate, ceiling);
+	return evli_set_gate_ceiling(&mutex->gate, ceiling, NULL);
 }
 
 int evl_get_mutex_ceiling(struct evl_mutex *mutex)

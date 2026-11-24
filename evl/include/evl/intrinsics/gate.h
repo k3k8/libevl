@@ -21,7 +21,7 @@ int evli_trylock_gate(struct evli_monitor *gate);
 int evli_tryunlock_gate(struct evli_monitor *gate);
 
 int evli_set_gate_ceiling(struct evli_monitor *gate,
-			unsigned int ceiling);
+			unsigned int ceiling, unsigned int *old_r);
 
 int evli_get_gate_ceiling(struct evli_monitor *gate);
 

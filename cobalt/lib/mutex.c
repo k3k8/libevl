@@ -350,7 +350,7 @@ COBALT_IMPL(int, pthread_mutex_setprioceiling,
 		return ret;
 
 	old = evli_get_gate_ceiling(&m->gate);
-	ret = evli_set_gate_ceiling(&m->gate, prioceiling);
+	ret = evli_set_gate_ceiling(&m->gate, prioceiling, NULL);
 
 	if (locked)
 		__COBALT(pthread_mutex_unlock)(mutex);
