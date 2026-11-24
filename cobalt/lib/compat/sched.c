@@ -68,10 +68,12 @@ int sched_setscheduler_ex(pid_t pid, int policy,
 			const struct sched_param_ex *param_ex)
 {
 	struct sched_eparam eparam;
+	int ret;
 
 	__evl_cobalt_ex_to_eparam(policy, param_ex, &eparam);
+	ret = sched_esetscheduler(pid, policy, &eparam);
 
-	return sched_esetscheduler(pid, policy, &eparam);
+	return ret < 0 ? ret : 0;
 }
 
 int sched_getscheduler_ex(pid_t pid, int *policy_r,

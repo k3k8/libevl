@@ -96,7 +96,9 @@ int main(int argc, char *argv[])
 	check_scheduler(0, SCHED_FIFO, 10);
 	check_scheduler(gettid(), SCHED_FIFO, 10);
 
+	/* The former policy should come back on success. */
 	__Tcall_errno_assert(ret, set_scheduler(gettid(), SCHED_WEAK, 5));
+	__Texpr_assert(ret == SCHED_FIFO);
 	check_scheduler(0, SCHED_WEAK, 5);
 	__Texpr_assert(__EVL(pthread_getschedparam)(pthread_self(),
 						&ret, &param) == 0);
@@ -118,6 +120,8 @@ int main(int argc, char *argv[])
 	eparam.evl.sched_priority = 11;
 	eparam.evl.sched_rr_quantum.tv_nsec = 10000000;
 	__Tcall_errno_assert(ret, sched_esetscheduler(0, SCHED_RR, &eparam));
+	/* We expect the former EVL policy as is, i.e. SCHED_WEAK here. */
+	__Texpr_assert(ret == SCHED_WEAK);
 	check_scheduler(0, SCHED_RR, 11);
 
 	/*
