@@ -327,8 +327,8 @@ COBALT_IMPL(int, pthread_mutex_setprioceiling,
 		int *__restrict old_ceiling))
 {
 	struct __evl_cobalt_mutex_desc *m = to_evl(mutex);
-	bool locked = true;
-	int ret, old;
+	unsigned int old;
+	int ret;
 
 	if (get_magic(m) != __COBALT_MUTEX_ACTIVE_MAGIC)
 		return EINVAL;
@@ -337,24 +337,10 @@ COBALT_IMPL(int, pthread_mutex_setprioceiling,
 	if (ret)
 		return -ret;
 
-	if (evli_get_gate_protocol(&m->gate) != EVL_GATE_PP)
-		return EINVAL;
-
 	if (prioceiling <= 0)
 		return EINVAL;
 
-	ret = do_lock(mutex, NULL, EVL_MONITOR_OWNCLOCK);
-	if (ret == EDEADLK)
-		locked = false;
-	else if (ret)
-		return ret;
-
-	old = evli_get_gate_ceiling(&m->gate);
-	ret = evli_set_gate_ceiling(&m->gate, prioceiling, NULL);
-
-	if (locked)
-		__COBALT(pthread_mutex_unlock)(mutex);
-
+	ret = evli_set_gate_ceiling(&m->gate, prioceiling, &old);
 	if (ret)
 		return -ret;
 
