@@ -14,6 +14,8 @@
 #include <ctype.h>
 #include <libgen.h>
 #include <getopt.h>
+#include <stdbool.h>
+#include <sys/wait.h>
 #include <evl/evl.h>
 #include <evl/control-abi.h>
 
@@ -37,6 +39,79 @@ static char *find_install_dir(const char *arg0, const char *subdir)
 		error(1, errno, "malloc");
 
 	return ipath;
+}
+
+static bool find_word(const char *path, const char *word)
+{
+	char *line = NULL, *w, *p;
+	bool found = false;
+	size_t len;
+	FILE *fp;
+
+	fp = fopen(path, "r");
+	if (fp == NULL)
+		return false;
+
+	while (getline(&line, &len, fp) > 0) {
+		for (w = strtok_r(line, " \t\n", &p); w;
+		     w = strtok_r(NULL, " \t\n", &p)) {
+			if (!strcmp(w, word)) {
+				found = true;
+				goto out;
+			}
+		}
+	}
+out:
+	free(line);
+	fclose(fp);
+
+	return found;
+}
+
+static bool match_string(const char *path, const char *s)
+{
+	char buf[BUFSIZ];
+	size_t len;
+	FILE *fp;
+
+	fp = fopen(path, "r");
+	if (fp == NULL)
+		return false;
+
+	len = fread(buf, 1, sizeof(buf), fp);
+	fclose(fp);
+
+	return len < 1 ? false : memmem(buf, len, s, strlen(s)) != NULL;
+}
+
+static void detect_vm(const char *cmd)
+{
+	static const char *const no_vm_probe[] = {
+		"check", "help", "net", "ps", "start", "stop", "trace", NULL
+	};
+	const char *p = getenv("EVL_ON_VM");
+	const char *const *n;
+	int status;
+
+	for (n = no_vm_probe; *n; n++) {
+		if (!strcmp(cmd, *n))
+			return;
+	}
+
+	if (p && *p)
+		return;
+
+	status = system("systemd-detect-virt --vm --quiet 2>/dev/null");
+	/* '127' means that could not find detect-virt. Eeek, I know. */
+	if (status != -1 && WIFEXITED(status) && WEXITSTATUS(status) != 127) {
+		if (WEXITSTATUS(status) == 0)
+			setenv("EVL_ON_VM", "y", 1);
+		return;
+	}
+
+	if (find_word("/proc/cpuinfo", "hypervisor") ||
+		match_string("/proc/device-tree/compatible", "linux,dummy-virt"))
+		setenv("EVL_ON_VM", "y", 1);
 }
 
 static void usage(void)
@@ -136,6 +211,7 @@ int main(int argc, char *const argv[])
 		setenv("EVL_TRACEDIR", "/sys/kernel/tracing", 1);
 	else
 		setenv("EVL_TRACEDIR", "/sys/kernel/debug/tracing", 1);
+	detect_vm(cmd);
 	setenv("PATH", searchpath, 1);
 
 	cmdargv = malloc(sizeof(char *) * (argc - optind + 1));
