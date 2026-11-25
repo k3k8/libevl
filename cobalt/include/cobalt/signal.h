@@ -4,6 +4,8 @@
  * Copyright (C) 2026 Philippe Gerum  <rpm@xenomai.org>
  */
 
+#pragma GCC system_header
+
 #ifndef _EVL_COBALT_SIGNAL_H
 #define _EVL_COBALT_SIGNAL_H
 
@@ -30,6 +32,8 @@ COBALT_DECL(int, sigpending, (sigset_t *set));
 COBALT_DECL(int, kill, (pid_t pid, int sig));
 
 COBALT_DECL(int, sigqueue, (pid_t pid, int sig, const union sigval value));
+
+COBALT_DECL(int, pthread_kill, (pthread_t ptid, int sig));
 
 #ifdef __cplusplus
 }

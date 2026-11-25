@@ -4,6 +4,8 @@
  * Copyright (C) 2026 Philippe Gerum  <rpm@xenomai.org>
  */
 
+#pragma GCC system_header
+
 #ifndef _EVL_COBALT_COMPAT_SYS_SELECT_H
 #define _EVL_COBALT_COMPAT_SYS_SELECT_H
 

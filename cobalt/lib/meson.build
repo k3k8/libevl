@@ -33,11 +33,13 @@ libcobalt = both_libraries('cobalt', libcobalt_sources,
 )
 
 libcobalt_dep = declare_dependency(link_with : libcobalt,
-     include_directories : [ libcobalt_incdirs ],
+     include_directories : [ libcobalt_shadow_incdirs, libcobalt_incdirs ],
      dependencies : [ libevl_dep ],
 )
 
 pkg.generate(libcobalt,
      description : 'POSIX interface library for EVL',
      requires : libevl,
+     subdirs : [ 'cobalt/shadow', '.' ],
+     extra_cflags : [ '-D_GNU_SOURCE' ],
 )

@@ -4,13 +4,15 @@
  * Copyright (C) 2026 Philippe Gerum  <rpm@xenomai.org>
  */
 
+#pragma GCC system_header
+
 #ifndef _EVL_COBALT_TIME_H
 #define _EVL_COBALT_TIME_H
 
 #include <time.h>
-#include <unistd.h>
-#include <sys/time.h>
 #include <signal.h>
+#include <cobalt/unistd.h>
+#include <cobalt/sys/time.h>
 #include <cobalt/wrappers.h>
 
 #ifndef sigev_notify_thread_id	/* Grrr.. */
@@ -38,13 +40,6 @@ COBALT_DECL(int, clock_nanosleep,
 COBALT_DECL(int, nanosleep,
 	(const struct timespec *request,
 		struct timespec *remain));
-
-COBALT_DECL(unsigned int, sleep, (unsigned int seconds));
-
-COBALT_DECL(int, usleep, (useconds_t usec));
-
-COBALT_DECL(int, gettimeofday,
-	(struct timeval *__restrict tv, void *__restrict tz));
 
 COBALT_DECL(time_t, time, (time_t *tloc));
 

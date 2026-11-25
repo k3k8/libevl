@@ -22,6 +22,16 @@ foreach t : cobalt_cplus_test_programs
 )
 endforeach
 
+x = executable('cobalt-std-includes', 'std-includes.c',
+    dependencies : libcobalt_dep
+)
+
+# Make sure we can nullify annotations and compile without libevl support.
+x = executable('cobalt-std-includes-libc', 'std-includes.c',
+    c_args : [ '-D__EVL(__call)=__call' ],
+    dependencies : pthread_dep
+)
+
 if build_compat
     subdir('compat')
 endif

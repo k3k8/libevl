@@ -11,6 +11,7 @@ libcobalt_headers = [
     'cobalt/stdio.h',
     'cobalt/syslog.h',
     'cobalt/time.h',
+    'cobalt/unistd.h',
     'cobalt/wrappers.h',
 ]
 
@@ -20,12 +21,42 @@ install_headers(
 )
 
 libcobalt_sys_headers = [
+    'cobalt/sys/time.h',
     'cobalt/sys/timerfd.h',
 ]
 
 install_headers(
     libcobalt_sys_headers,
     subdir : 'cobalt/sys'
+)
+
+libcobalt_shadow_incdirs = include_directories('cobalt/shadow')
+
+libcobalt_shadow_headers = [
+    'cobalt/shadow/mqueue.h',
+    'cobalt/shadow/pthread.h',
+    'cobalt/shadow/sched.h',
+    'cobalt/shadow/semaphore.h',
+    'cobalt/shadow/signal.h',
+    'cobalt/shadow/stdio.h',
+    'cobalt/shadow/syslog.h',
+    'cobalt/shadow/time.h',
+    'cobalt/shadow/unistd.h',
+]
+
+install_headers(
+    libcobalt_shadow_headers,
+    subdir : 'cobalt/shadow'
+)
+
+libcobalt_shadow_sys_headers = [
+    'cobalt/shadow/sys/time.h',
+    'cobalt/shadow/sys/timerfd.h',
+]
+
+install_headers(
+    libcobalt_shadow_sys_headers,
+    subdir : 'cobalt/shadow/sys'
 )
 
 if build_compat

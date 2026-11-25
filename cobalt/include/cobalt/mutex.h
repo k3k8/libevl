@@ -4,6 +4,8 @@
  * Copyright (C) 2024 Philippe Gerum  <rpm@xenomai.org>
  */
 
+#pragma GCC system_header
+
 #ifndef _EVL_COBALT_MUTEX_H
 #define _EVL_COBALT_MUTEX_H
 

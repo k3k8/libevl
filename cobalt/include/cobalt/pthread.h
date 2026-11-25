@@ -4,14 +4,16 @@
  * Copyright (C) 2024 Philippe Gerum  <rpm@xenomai.org>
  */
 
+#pragma GCC system_header
+
 #ifndef _EVL_COBALT_PTHREAD_H
 #define _EVL_COBALT_PTHREAD_H
 
 #include <pthread.h>
-#include <signal.h>
 #include <cobalt/sched.h>
 #include <cobalt/cond.h>
 #include <cobalt/mutex.h>
+#include <cobalt/signal.h>
 #include <cobalt/wrappers.h>
 
 typedef struct pthread_eattr {
@@ -38,8 +40,6 @@ COBALT_DECL(int, pthread_setschedparam,
 	(pthread_t ptid, int policy, const struct sched_param *param));
 
 COBALT_DECL(int, pthread_setschedprio, (pthread_t ptid, int prio));
-
-COBALT_DECL(int, pthread_kill, (pthread_t ptid, int sig));
 
 COBALT_DECL(int, pthread_join, (pthread_t ptid, void **retval));
 
