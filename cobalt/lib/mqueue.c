@@ -238,9 +238,6 @@ COBALT_IMPL(int, mq_timedsend,
 	(mqd_t mqd, const char *msg_ptr, size_t msg_len, unsigned int msg_prio,
 		const struct timespec *abs_timeout))
 {
-	if (abs_timeout == NULL)
-		return fail(EINVAL);
-
 	return send_message(mqd, msg_ptr, msg_len, msg_prio, abs_timeout);
 }
 
@@ -270,9 +267,6 @@ COBALT_IMPL(ssize_t, mq_timedreceive,
 		size_t msg_len, unsigned int *__restrict msg_prio,
 		const struct timespec *__restrict abs_timeout))
 {
-	if (abs_timeout == NULL)
-		return fail(EINVAL);
-
 	return receive_message(mqd, msg_ptr, msg_len, msg_prio, abs_timeout);
 }
 

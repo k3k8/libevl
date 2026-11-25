@@ -44,11 +44,6 @@ int main(int argc, char *argv[])
 						sizeof(ret), &prio, &timeout));
 	__Texpr_assert(errno == ETIMEDOUT);
 
-	/* The timeout is mandatory, NULL does not mean 'infinite' here. */
-	__Fcall_assert(len, __EVL(mq_timedreceive)(mqd, (char *)&ret,
-						sizeof(ret), &prio, NULL));
-	__Texpr_assert(errno == EINVAL);
-
 	/*
 	 * With room in the queue, the send should succeed whatever the
 	 * timeout, even a date in the past.
@@ -63,10 +58,6 @@ int main(int argc, char *argv[])
 						sizeof(tfd), 0, &timeout));
 	__Texpr_assert(errno == ETIMEDOUT);
 
-	__Fcall_assert(ret, __EVL(mq_timedsend)(mqd, (char *)&tfd,
-						sizeof(tfd), 0, NULL));
-	__Texpr_assert(errno == EINVAL);
-
 	/*
 	 * Our timeout has expired by now, which should not matter since
 	 * a message is waiting.
@@ -75,6 +66,12 @@ int main(int argc, char *argv[])
 			__EVL(mq_timedreceive)(mqd, (char *)&ret,
 					sizeof(ret), &prio, &timeout));
 	__Texpr_assert(len == sizeof(ret) && ret == tfd && prio == 0);
+
+	__Tcall_errno_assert(ret, __EVL(mq_timedsend)(mqd, (char *)&tfd,
+						sizeof(tfd), 1, NULL));
+	__Tcall_errno_assert(len, __EVL(mq_timedreceive)(mqd, (char *)&ret,
+						sizeof(ret), &prio, NULL));
+	__Texpr_assert(len == sizeof(ret) && ret == tfd && prio == 1);
 
 	__Tcall_errno_assert(ret, __EVL(mq_close)(mqd));
 
