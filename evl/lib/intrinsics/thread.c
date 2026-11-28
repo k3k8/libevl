@@ -167,3 +167,14 @@ int evli_yield(void)
 {
 	return oob_functl(evli_current(), EVL_THRIOC_YIELD) ? -errno : 0;
 }
+
+int evli_get_cpu(void)
+{
+	__u32 cpu;
+	int ret;
+
+	ret = __evl_transparent_call(__evl_ctlfd, ioctl,
+				EVL_CTLIOC_GET_CPU, &cpu);
+
+	return ret ? -errno : (int)cpu;
+}

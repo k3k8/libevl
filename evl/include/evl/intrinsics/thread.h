@@ -88,6 +88,8 @@ int evli_clear_thread_mode(fundle_t fundle,
 
 int evli_yield(void);
 
+int evli_get_cpu(void);
+
 #ifdef __cplusplus
 }
 #endif
