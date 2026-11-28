@@ -74,6 +74,8 @@ int evl_subscribe(int ofd,
 
 int evl_unsubscribe(int ofd);
 
+int evl_get_cpu(void);
+
 #ifdef __cplusplus
 }
 #endif

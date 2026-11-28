@@ -246,3 +246,8 @@ int evl_unsubscribe(int efd)
 
 	return ret ? -errno : 0;
 }
+
+int evl_get_cpu(void)
+{
+	return evli_get_cpu();
+}
