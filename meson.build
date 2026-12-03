@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 project('libevl', [ 'c', 'cpp' ],
-  version : '0.62',
+  version : '0.63',
   license : 'MIT',
   meson_version : '>= 0.58.0',
   default_options : [ 'warning_level=3',
@@ -86,7 +86,7 @@ endif
 #
 # <age> must be less than or equal to <current>
 
-libevl_dso_version = '9.1.0'
+libevl_dso_version = '10.0.0'
 
 libcobalt_dso_version = '0.1.0'
 
